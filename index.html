@@ -542,27 +542,92 @@
 
     .chat-box {
       display: grid;
-      gap: 10px;
-      max-height: 44dvh;
+      gap: 11px;
+      max-height: 48dvh;
       overflow-y: auto;
-      padding: 4px 2px;
+      padding: 6px 2px;
     }
     .chat-msg {
-      padding: 10px 12px;
-      border-radius: 13px;
+      padding: 11px 13px;
+      border-radius: 15px;
       font-size: 0.88rem;
       display: grid;
       gap: 8px;
+      animation: popIn 0.18s ease-out;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .chat-msg.user {
-      background: rgba(139, 92, 246, 0.22);
-      border: 1px solid rgba(139, 92, 246, 0.4);
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.36), rgba(236, 72, 153, 0.28));
+      border: 1px solid rgba(196, 181, 253, 0.45);
       justify-self: end;
-      max-width: 85%;
+      max-width: 86%;
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(139, 92, 246, 0.22);
     }
     .chat-msg.bot {
-      background: rgba(9, 11, 18, 0.85);
-      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(22, 27, 45, 0.96), rgba(11, 14, 24, 0.96));
+      border: 1px solid rgba(96, 165, 250, 0.28);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    #gem-dialog {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(96, 165, 250, 0.18), transparent 45%),
+        radial-gradient(circle at 90% 10%, rgba(236, 72, 153, 0.18), transparent 45%),
+        #0d101b;
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      box-shadow: 0 0 45px rgba(139, 92, 246, 0.28), 0 24px 64px rgba(0, 0, 0, 0.75);
+    }
+    .gem-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .gem-title-wrap { display: flex; align-items: center; gap: 10px; }
+    .gem-orb {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #60a5fa, #8b5cf6 52%, #ec4899);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 0 18px rgba(139, 92, 246, 0.65);
+    }
+    .gem-orb svg { width: 18px; height: 18px; }
+    .gem-name {
+      font-weight: 800;
+      font-size: 1rem;
+      background: linear-gradient(90deg, #93c5fd, #d8b4fe, #f9a8d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .gem-sub { font-size: 0.72rem; color: var(--muted); }
+    .typing-dots {
+      display: inline-flex;
+      gap: 5px;
+      align-items: center;
+      padding: 4px 0;
+    }
+    .typing-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #c084fc;
+      animation: bounceDot 1s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.16s; background: #60a5fa; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.32s; background: #f472b6; }
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.45; }
+      40% { transform: scale(1.15); opacity: 1; }
     }
   </style>
 </head>
@@ -799,20 +864,20 @@
   <!-- Gemini Mini Chatbot Modal -->
   <dialog id="gem-dialog" aria-labelledby="gem-dialog-title">
     <div class="list">
-      <div class="card-title">
-        <span id="gem-dialog-title">Gemini Topic Bot</span>
-        <div class="row">
-          <button id="btn-gem-key-toggle" class="small" type="button">API Key</button>
-          <button id="btn-close-gem" class="small" type="button">Close</button>
+      <div class="gem-header">
+        <div class="gem-title-wrap">
+          <div class="gem-orb">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2c.6 4.6 4.4 8.4 9 9-4.6.6-8.4 4.4-9 9-.6-4.6-4.4-8.4-9-9 4.6-.6 8.4-4.4 9-9Z"/>
+            </svg>
+          </div>
+          <div>
+            <div id="gem-dialog-title" class="gem-name">WOS Gemini Bot</div>
+            <div class="gem-sub">Instant viral topics, titles &amp; hooks</div>
+          </div>
         </div>
+        <button id="btn-close-gem" class="small" type="button">Close</button>
       </div>
-
-      <form id="gem-key-form" class="row" hidden>
-        <div class="grow">
-          <input id="gem-key-input" type="password" autocomplete="off" placeholder="Paste Gemini API Key (AIza... or AQ....)" />
-        </div>
-        <button class="small primary" type="submit">Save Key</button>
-      </form>
 
       <div class="chips" role="group" aria-label="Output mode">
         <button class="chip gem-mode" type="button" data-mode="topics" aria-pressed="true">Crazy Topics</button>
@@ -822,7 +887,7 @@
 
       <div id="gem-chat-box" class="chat-box">
         <div class="chat-msg bot">
-          <div>Tell me any anime, arc, or character (e.g. <strong>Black Clover Season 2</strong>, <strong>JJK Culling Games</strong>, <strong>One Piece</strong>) and I'll generate crazy Short ideas you can 1-tap queue.</div>
+          <div>Drop any anime, arc, or character (like <strong>Black Clover Season 2</strong>, <strong>JJK Culling Games</strong>, or <strong>One Piece</strong>) and I'll cook up crazy Short ideas you can 1-tap queue.</div>
         </div>
       </div>
 
@@ -830,7 +895,7 @@
         <div class="grow">
           <input id="gem-chat-input" type="text" required placeholder="Type any anime or character..." />
         </div>
-        <button id="gem-send-btn" class="primary" type="submit">Ask</button>
+        <button id="gem-send-btn" class="primary" type="submit">Generate</button>
       </form>
     </div>
   </dialog>
@@ -1776,9 +1841,6 @@
             const rect = fab.getBoundingClientRect();
             localStorage.setItem(GEM_POS_STORAGE, JSON.stringify({ left: rect.left, top: rect.top }));
           } else {
-            const key = localStorage.getItem(GEM_KEY_STORAGE) || "";
-            $("gem-key-form").hidden = Boolean(key);
-            $("gem-key-input").value = key;
             $("gem-dialog").showModal();
           }
         });
@@ -1786,16 +1848,6 @@
         $("btn-close-gem").addEventListener("click", () => $("gem-dialog").close());
         $("gem-dialog").addEventListener("click", (e) => {
           if (e.target === $("gem-dialog")) $("gem-dialog").close();
-        });
-        $("btn-gem-key-toggle").addEventListener("click", () => {
-          $("gem-key-form").hidden = !$("gem-key-form").hidden;
-        });
-        $("gem-key-form").addEventListener("submit", (e) => {
-          e.preventDefault();
-          const k = $("gem-key-input").value.trim();
-          localStorage.setItem(GEM_KEY_STORAGE, k);
-          $("gem-key-form").hidden = true;
-          showToast(k ? "Gemini API key saved on this device" : "Gemini API key cleared");
         });
 
         document.querySelectorAll(".gem-mode").forEach((btn) => {
@@ -1823,8 +1875,7 @@
           e.preventDefault();
           const apiKey = (localStorage.getItem(GEM_KEY_STORAGE) || "").trim();
           if (!apiKey) {
-            $("gem-key-form").hidden = false;
-            showToast("Paste your Gemini API key first.");
+            showToast("Tap Sync once to auto-load your Gemini key.");
             return;
           }
           const input = $("gem-chat-input");
@@ -1832,8 +1883,13 @@
           if (!query) return;
           input.value = "";
 
-          appendChatMsg("user", `${query} (${gemMode})`);
-          const loadingEl = appendChatMsg("bot", "Thinking of viral ideas...");
+          appendChatMsg("user", `${query} • ${gemMode}`);
+          const loadingEl = appendChatMsg("bot", "");
+          const dots = document.createElement("div");
+          dots.className = "typing-dots";
+          dots.innerHTML = "<span></span><span></span><span></span>";
+          loadingEl.textContent = "";
+          loadingEl.appendChild(dots);
           $("gem-send-btn").disabled = true;
 
           const modePrompt = gemMode === "titles"
