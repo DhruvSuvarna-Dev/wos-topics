@@ -452,8 +452,8 @@
         </div>
 
         <div class="subtabs" role="group" aria-label="Topics View Mode">
-          <button id="view-news" class="tab-btn" type="button" aria-pressed="true">General News</button>
-          <button id="view-anime" class="tab-btn" type="button" aria-pressed="false">By Anime</button>
+          <button id="view-anime" class="tab-btn" type="button" aria-pressed="true">By Anime</button>
+          <button id="view-news" class="tab-btn" type="button" aria-pressed="false">General News</button>
         </div>
 
         <p id="feed-meta" class="muted">Loading scouted topics...</p>
@@ -514,16 +514,16 @@
     </section>
   </main>
 
-  <!-- News -> Topic Titles Modal -->
+  <!-- Anime Event -> Topic Ideas Modal -->
   <dialog id="news-dialog" aria-labelledby="news-dialog-title">
     <div class="list">
       <div class="card-title">
-        <span id="news-dialog-title">Topic Ideas for News</span>
+        <span id="news-dialog-title">Short Topic Ideas</span>
         <button id="btn-close-news" class="small" type="button">Close</button>
       </div>
       <div id="news-dialog-headline" class="item-title"></div>
       <p id="news-dialog-summary" class="muted"></p>
-      <div class="item-title" style="font-size: 0.85rem; color: #c4b5fd;">Tap a topic title to add to Today's Queue:</div>
+      <div class="item-title" style="font-size: 0.85rem; color: #c4b5fd;">Tap a topic idea to add to Today's Queue:</div>
       <div id="news-dialog-titles" class="list"></div>
     </div>
   </dialog>
@@ -613,8 +613,8 @@
       let cfg = loadConfig();
       let stateData = null;
       let stateSha = null;
-      let feedData = { generated_at: null, topics: [], news_items: [], live_views: {} };
-      let topicsViewMode = "news"; // "news" | "anime"
+      let feedData = { generated_at: null, news_items: [], anime_events: [], live_views: {} };
+      let topicsViewMode = "anime"; // "news" | "anime"
       let activeFilter = "All";
       let searchText = "";
       let toastTimer = null;
@@ -950,9 +950,9 @@
         });
       }
 
-      function openNewsModal(item) {
-        $("news-dialog-headline").textContent = item.headline;
-        $("news-dialog-summary").textContent = item.summary || `${item.source || "Anime News"} • ${item.franchise || "General Anime"}`;
+      function openAnimeEventModal(item) {
+        $("news-dialog-headline").textContent = item.title;
+        $("news-dialog-summary").textContent = item.subtitle || `${item.franchise || "Anime"} • ${item.source || ""}`;
         const box = $("news-dialog-titles");
         box.textContent = "";
 
@@ -963,11 +963,11 @@
           )
         );
 
-        const titles = Array.isArray(item.topic_titles) && item.topic_titles.length
-          ? item.topic_titles
-          : [item.headline];
+        const ideas = Array.isArray(item.topic_ideas) && item.topic_ideas.length
+          ? item.topic_ideas
+          : [item.title];
 
-        titles.forEach((titleText) => {
+        ideas.forEach((ideaText) => {
           const row = document.createElement("div");
           row.className = "item";
           const top = document.createElement("div");
@@ -975,10 +975,10 @@
 
           const t = document.createElement("div");
           t.className = "item-title";
-          t.textContent = titleText;
+          t.textContent = ideaText;
           top.appendChild(t);
 
-          const isQueued = queuedSet.has(String(titleText).toLowerCase());
+          const isQueued = queuedSet.has(String(ideaText).toLowerCase());
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = isQueued ? "small" : "small primary";
@@ -986,7 +986,7 @@
           btn.disabled = isQueued;
           btn.addEventListener("click", async () => {
             try {
-              await addTopicToQueue(titleText, coreSet.has(item.franchise) ? item.franchise : "");
+              await addTopicToQueue(ideaText, coreSet.has(item.franchise) ? item.franchise : "");
               btn.textContent = "Queued";
               btn.className = "small";
               btn.disabled = true;
@@ -1006,14 +1006,14 @@
         const list = $("topics-list");
         list.textContent = "";
 
-        const allTopics = Array.isArray(feedData.topics) ? feedData.topics : [];
+        const allEvents = Array.isArray(feedData.anime_events) ? feedData.anime_events : [];
         const allNews = Array.isArray(feedData.news_items) ? feedData.news_items : [];
-        $("topics-count").textContent = String(allNews.length + allTopics.length);
+        $("topics-count").textContent = String(allEvents.length + allNews.length);
 
         const meta = $("feed-meta");
         if (feedData.generated_at) {
           const dt = new Date(feedData.generated_at);
-          meta.textContent = `Updated ${dt.toLocaleString()} • ${allNews.length} news stories • ${allTopics.length} anime topics`;
+          meta.textContent = `Updated ${dt.toLocaleString()} • ${allNews.length} news • ${allEvents.length} anime hubs`;
         } else {
           meta.textContent = "No topics_feed.json yet — tap 'Refresh Topics' to scout live anime news & trends.";
         }
@@ -1042,15 +1042,20 @@
           }
 
           filteredNews.forEach((item) => {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "item-clickable";
-            btn.addEventListener("click", () => openNewsModal(item));
+            const card = document.createElement("div");
+            card.className = "item";
 
             const title = document.createElement("div");
             title.className = "item-title";
             title.textContent = item.headline;
-            btn.appendChild(title);
+            card.appendChild(title);
+
+            if (item.summary) {
+              const sum = document.createElement("div");
+              sum.className = "muted";
+              sum.textContent = item.summary;
+              card.appendChild(sum);
+            }
 
             const tags = document.createElement("div");
             tags.className = "tags";
@@ -1059,32 +1064,20 @@
             frTag.textContent = item.franchise || "General Anime";
             tags.appendChild(frTag);
 
-            const cntTag = document.createElement("span");
-            cntTag.className = "tag next";
-            const nTitles = Array.isArray(item.topic_titles) ? item.topic_titles.length : 1;
-            cntTag.textContent = `${nTitles} topic ideas →`;
-            tags.appendChild(cntTag);
-
             if (item.source) {
               const sTag = document.createElement("span");
               sTag.className = "tag src";
               sTag.textContent = item.source;
               tags.appendChild(sTag);
             }
-            btn.appendChild(tags);
-            list.appendChild(btn);
+            card.appendChild(tags);
+            list.appendChild(card);
           });
           return;
         }
 
-        // Anime-wise view
-        const queuedSet = new Set(
-          ((stateData && stateData.daily_topic_queue) || []).map((x) =>
-            (typeof x === "string" ? x : x.topic || "").toLowerCase()
-          )
-        );
-
-        const filtered = allTopics.filter((item) => {
+        // By Anime view: clickable anime season/manga/event cards -> opens topic ideas modal
+        const filteredEvents = allEvents.filter((item) => {
           const fr = item.franchise || "";
           if (activeFilter === "Other") {
             if (coreSet.has(fr)) return false;
@@ -1092,53 +1085,56 @@
             return false;
           }
           if (!q) return true;
-          return `${item.topic} ${fr} ${item.angle || ""} ${item.source || ""}`.toLowerCase().includes(q);
+          return `${item.title} ${fr} ${item.subtitle || ""} ${item.source || ""}`.toLowerCase().includes(q);
         });
 
-        if (filtered.length === 0) {
+        if (filteredEvents.length === 0) {
           const p = document.createElement("p");
           p.className = "muted";
-          p.textContent = "No matching anime topics found.";
+          p.textContent = "No matching anime entries found.";
           list.appendChild(p);
           return;
         }
 
-        filtered.forEach((item) => {
-          const card = document.createElement("div");
-          card.className = "item";
-
-          const top = document.createElement("div");
-          top.className = "item-top";
+        filteredEvents.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "item-clickable";
+          btn.addEventListener("click", () => openAnimeEventModal(item));
 
           const title = document.createElement("div");
           title.className = "item-title";
-          title.textContent = item.topic;
-          top.appendChild(title);
+          title.textContent = item.title;
+          btn.appendChild(title);
 
-          const isQueued = queuedSet.has(String(item.topic || "").toLowerCase());
-          const addBtn = document.createElement("button");
-          addBtn.type = "button";
-          addBtn.className = isQueued ? "small" : "small primary";
-          addBtn.textContent = isQueued ? "Queued" : "+ Queue";
-          addBtn.disabled = isQueued;
-          addBtn.addEventListener("click", () => {
-            const queueCore = new Set(["Jujutsu Kaisen", "Solo Leveling", "One Piece", "Black Clover"]);
-            addTopicToQueue(item.topic, queueCore.has(item.franchise) ? item.franchise : "")
-              .catch((e) => showToast(e.message));
-          });
-          top.appendChild(addBtn);
-          card.appendChild(top);
+          if (item.subtitle) {
+            const sub = document.createElement("div");
+            sub.className = "muted";
+            sub.textContent = item.subtitle;
+            btn.appendChild(sub);
+          }
 
           const tags = document.createElement("div");
           tags.className = "tags";
-          [item.franchise, item.angle, item.source].filter(Boolean).forEach((txt, i) => {
-            const t = document.createElement("span");
-            t.className = i === 0 ? "tag" : "tag src";
-            t.textContent = txt;
-            tags.appendChild(t);
-          });
-          card.appendChild(tags);
-          list.appendChild(card);
+          const frTag = document.createElement("span");
+          frTag.className = "tag";
+          frTag.textContent = item.franchise || "Anime";
+          tags.appendChild(frTag);
+
+          const cntTag = document.createElement("span");
+          cntTag.className = "tag next";
+          const nIdeas = Array.isArray(item.topic_ideas) ? item.topic_ideas.length : 1;
+          cntTag.textContent = `${nIdeas} topic ideas →`;
+          tags.appendChild(cntTag);
+
+          if (item.source) {
+            const sTag = document.createElement("span");
+            sTag.className = "tag src";
+            sTag.textContent = item.source;
+            tags.appendChild(sTag);
+          }
+          btn.appendChild(tags);
+          list.appendChild(btn);
         });
       }
 
