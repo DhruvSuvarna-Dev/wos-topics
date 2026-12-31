@@ -270,6 +270,16 @@
       border-color: var(--accent);
     }
 
+    .anime-cover {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #1c2233, #2a1d3f);
+      border: 1px solid var(--border);
+      display: block;
+    }
+
     .item-top {
       display: flex;
       justify-content: space-between;
@@ -1101,6 +1111,16 @@
           btn.type = "button";
           btn.className = "item-clickable";
           btn.addEventListener("click", () => openAnimeEventModal(item));
+
+          if (item.image_url) {
+            const img = document.createElement("img");
+            img.className = "anime-cover";
+            img.src = item.image_url;
+            img.alt = item.franchise || item.title;
+            img.loading = "lazy";
+            img.addEventListener("error", () => { img.hidden = true; });
+            btn.appendChild(img);
+          }
 
           const title = document.createElement("div");
           title.className = "item-title";
