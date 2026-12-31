@@ -2134,33 +2134,53 @@
         renderTopics();
       });
 
-      async function triggerRefreshAndPoll() {
+      async function triggerRefreshAndPoll(mode = "full", triggerBtn = null) {
         const prevGenerated = feedData.generated_at;
+        const origText = triggerBtn ? triggerBtn.textContent : "";
+        if (triggerBtn) {
+          triggerBtn.disabled = true;
+          triggerBtn.textContent = "Refreshing...";
+        }
         try {
-          await triggerWorkflow("scout_topics.yml");
-          showToast("Refreshing live YouTube views & topics...");
+          await triggerWorkflow("scout_topics.yml", { mode });
+          showToast(mode === "views_only"
+            ? "Fetching live YouTube views (~15–25s)..."
+            : "Refreshing topics & live views...");
           let checks = 0;
           const timer = setInterval(async () => {
             checks += 1;
             await fetchTopicsFeed();
             if (feedData.generated_at && feedData.generated_at !== prevGenerated) {
               clearInterval(timer);
+              if (triggerBtn) {
+                triggerBtn.disabled = false;
+                triggerBtn.textContent = origText;
+              }
               renderAll();
-              showToast("Live views & topics updated!");
-            } else if (checks >= 9) {
+              showToast(mode === "views_only" ? "Live YouTube views updated!" : "Topics & live views updated!");
+            } else if (checks >= 18) {
               clearInterval(timer);
+              if (triggerBtn) {
+                triggerBtn.disabled = false;
+                triggerBtn.textContent = origText;
+              }
+              showToast("Still processing on GitHub — tap Sync in a few seconds.");
             }
-          }, 5000);
+          }, 4000);
         } catch (err) {
+          if (triggerBtn) {
+            triggerBtn.disabled = false;
+            triggerBtn.textContent = origText;
+          }
           showToast(err.message);
         }
       }
 
-      $("btn-refresh-feed").addEventListener("click", triggerRefreshAndPoll);
-      $("btn-refresh-views").addEventListener("click", triggerRefreshAndPoll);
+      $("btn-refresh-feed").addEventListener("click", () => triggerRefreshAndPoll("full", $("btn-refresh-feed")));
+      $("btn-refresh-views").addEventListener("click", () => triggerRefreshAndPoll("views_only", $("btn-refresh-views")));
       $("btn-modal-refresh-views").addEventListener("click", () => {
         $("video-dialog").close();
-        triggerRefreshAndPoll();
+        triggerRefreshAndPoll("views_only", $("btn-refresh-views"));
       });
 
       $("btn-toggle-pause").addEventListener("click", async () => {
