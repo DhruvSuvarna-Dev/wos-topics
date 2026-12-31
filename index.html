@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="dark" />
-  <meta name="theme-color" content="#0b0d14" />
+  <meta name="theme-color" content="#090b12" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>WOS Topics</title>
@@ -14,36 +14,42 @@
   <style>
     :root {
       color-scheme: dark;
-      --bg: #0b0d14;
-      --surface: #141824;
-      --surface-2: #1c2233;
-      --border: #2a3248;
-      --text: #f3f5fa;
-      --muted: #98a2bd;
+      --bg: #090b12;
+      --surface: #121624;
+      --surface-2: #192033;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(167, 139, 250, 0.35);
+      --text: #f5f7ff;
+      --muted: #93a0be;
       --accent: #8b5cf6;
       --accent-2: #ec4899;
       --ok: #22c55e;
       --warn: #f59e0b;
       --danger: #ef4444;
-      --radius: 14px;
+      --radius: 16px;
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(circle at 15% -10%, rgba(139, 92, 246, 0.18), transparent 42%),
+        radial-gradient(circle at 85% 0%, rgba(236, 72, 153, 0.12), transparent 36%),
+        var(--bg);
       color: var(--text);
       line-height: 1.45;
-      padding-bottom: calc(28px + env(safe-area-inset-bottom));
+      padding-bottom: calc(86px + env(safe-area-inset-bottom));
+      min-height: 100dvh;
     }
 
     header {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: rgba(11, 13, 20, 0.92);
-      backdrop-filter: blur(12px);
+      z-index: 25;
+      background: rgba(9, 11, 18, 0.84);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
     }
@@ -54,7 +60,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
     .brand {
@@ -62,20 +68,21 @@
       align-items: center;
       gap: 10px;
       font-weight: 800;
-      font-size: 1.05rem;
+      font-size: 1.06rem;
       letter-spacing: -0.02em;
     }
 
     .brand-badge {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       display: grid;
       place-items: center;
-      font-size: 0.75rem;
+      font-size: 0.76rem;
       font-weight: 900;
       color: #fff;
+      box-shadow: 0 4px 16px rgba(139, 92, 246, 0.35);
     }
 
     .status-pill {
@@ -83,7 +90,7 @@
       align-items: center;
       gap: 6px;
       font-size: 0.78rem;
-      padding: 5px 10px;
+      padding: 6px 11px;
       border-radius: 999px;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -96,35 +103,86 @@
       border-radius: 50%;
       background: var(--muted);
     }
-    .dot.ok { background: var(--ok); }
+    .dot.ok { background: var(--ok); box-shadow: 0 0 8px rgba(34, 197, 94, 0.6); }
     .dot.warn { background: var(--warn); }
     .dot.err { background: var(--danger); }
 
     main {
       max-width: 720px;
       margin: 0 auto;
-      padding: 14px 16px 32px;
+      padding: 14px 14px 20px;
       display: grid;
-      gap: 16px;
+      gap: 14px;
     }
 
-    .tabs {
+    /* Bottom Mobile Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(14, 18, 30, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      padding: 6px 12px calc(8px + env(safe-area-inset-bottom));
+    }
+
+    .bottom-nav-inner {
+      max-width: 720px;
+      margin: 0 auto;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      background: var(--surface);
-      padding: 5px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
+    }
+
+    .nav-btn {
+      position: relative;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 7px 6px;
+      border-radius: 12px;
+      font-size: 0.72rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .nav-btn svg { width: 20px; height: 20px; stroke-width: 2; }
+    .nav-btn[aria-selected="true"] {
+      color: #fff;
+      background: linear-gradient(180deg, rgba(139, 92, 246, 0.2), rgba(236, 72, 153, 0.08));
+      box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.35);
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 3px;
+      right: calc(50% - 22px);
+      min-width: 17px;
+      height: 17px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-size: 0.66rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
     }
 
     .subtabs {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 6px;
-      background: var(--bg);
+      background: rgba(0, 0, 0, 0.28);
       padding: 4px;
-      border-radius: 11px;
+      border-radius: 12px;
       border: 1px solid var(--border);
     }
 
@@ -132,13 +190,13 @@
       border: 0;
       background: transparent;
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 650;
       font-size: 0.86rem;
       padding: 9px 8px;
-      border-radius: 10px;
+      border-radius: 9px;
       cursor: pointer;
     }
-    .tab-btn[aria-selected="true"], .tab-btn[aria-pressed="true"] {
+    .tab-btn[aria-pressed="true"] {
       background: var(--surface-2);
       color: var(--text);
       box-shadow: inset 0 0 0 1px var(--border);
@@ -147,48 +205,49 @@
     .panel[hidden] { display: none; }
 
     .card {
-      background: var(--surface);
+      background: linear-gradient(180deg, rgba(25, 32, 51, 0.72), rgba(18, 22, 36, 0.92));
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px;
+      padding: 15px;
       display: grid;
       gap: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
     }
 
     .banner {
-      background: linear-gradient(135deg, rgba(139, 92, 246, 0.16), rgba(236, 72, 153, 0.12));
-      border: 1px solid rgba(139, 92, 246, 0.45);
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(236, 72, 153, 0.14));
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius);
-      padding: 12px 14px;
+      padding: 13px 15px;
       display: grid;
       gap: 4px;
     }
-    .banner-title { font-weight: 750; font-size: 0.9rem; color: #e9d5ff; }
+    .banner-title { font-weight: 750; font-size: 0.92rem; color: #f3e8ff; }
 
     .card-title {
       margin: 0;
-      font-size: 0.98rem;
-      font-weight: 700;
+      font-size: 1rem;
+      font-weight: 750;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
 
-    .muted { color: var(--muted); font-size: 0.84rem; margin: 0; }
+    .muted { color: var(--muted); font-size: 0.83rem; margin: 0; }
 
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .grow { flex: 1; min-width: 160px; }
 
     input, select {
       width: 100%;
-      background: var(--bg);
+      background: rgba(9, 11, 18, 0.85);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+      border-radius: 11px;
+      padding: 11px 12px;
       font: inherit;
-      font-size: 0.94rem;
+      font-size: 0.93rem;
     }
     input:focus, select:focus {
       outline: 2px solid var(--accent);
@@ -197,32 +256,35 @@
 
     button {
       font: inherit;
-      border-radius: 10px;
+      border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      padding: 9px 13px;
-      font-weight: 600;
-      font-size: 0.88rem;
+      padding: 9px 14px;
+      font-weight: 650;
+      font-size: 0.87rem;
       cursor: pointer;
       touch-action: manipulation;
+      transition: transform 0.12s ease, opacity 0.12s ease;
     }
+    button:active { transform: scale(0.97); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     button.primary {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       border-color: transparent;
       color: #fff;
+      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.3);
     }
     button.danger {
       background: rgba(239, 68, 68, 0.14);
-      border-color: rgba(239, 68, 68, 0.4);
+      border-color: rgba(239, 68, 68, 0.38);
       color: #fca5a5;
     }
-    button.small { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+    button.small { padding: 6px 11px; font-size: 0.79rem; border-radius: 9px; }
 
     .chips {
       display: flex;
-      gap: 6px;
+      gap: 7px;
       overflow-x: auto;
       padding-bottom: 2px;
       scrollbar-width: none;
@@ -232,24 +294,24 @@
     .chip {
       white-space: nowrap;
       border-radius: 999px;
-      padding: 6px 12px;
+      padding: 7px 13px;
       font-size: 0.8rem;
-      background: var(--bg);
+      background: rgba(9, 11, 18, 0.7);
       border: 1px solid var(--border);
       color: var(--muted);
     }
     .chip[aria-pressed="true"] {
-      background: rgba(139, 92, 246, 0.2);
+      background: rgba(139, 92, 246, 0.24);
       border-color: var(--accent);
-      color: #e9d5ff;
+      color: #f3e8ff;
     }
 
-    .list { display: grid; gap: 10px; }
+    .list { display: grid; gap: 11px; }
 
     .item {
-      background: var(--bg);
+      background: rgba(9, 11, 18, 0.72);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 12px;
       display: grid;
       gap: 8px;
@@ -258,26 +320,86 @@
     .item-clickable {
       width: 100%;
       text-align: left;
-      background: var(--bg);
+      background: rgba(9, 11, 18, 0.78);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 12px;
       display: grid;
-      gap: 6px;
-      transition: border-color 0.15s ease;
+      gap: 8px;
+      overflow: hidden;
     }
     .item-clickable:hover, .item-clickable:focus-visible {
       border-color: var(--accent);
     }
 
+    /* Anime Hero Card */
+    .anime-card {
+      width: 100%;
+      text-align: left;
+      background: rgba(12, 15, 25, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 0;
+      overflow: hidden;
+      display: grid;
+    }
+    .anime-card:hover, .anime-card:focus-visible {
+      border-color: var(--accent);
+    }
+    .anime-cover-wrap {
+      position: relative;
+      width: 100%;
+      height: 162px;
+      background: linear-gradient(135deg, #1c2233, #2a1d3f);
+      overflow: hidden;
+    }
     .anime-cover {
       width: 100%;
-      height: 150px;
+      height: 100%;
       object-fit: cover;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #1c2233, #2a1d3f);
-      border: 1px solid var(--border);
       display: block;
+    }
+    .anime-cover-grad {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(9,11,18,0.18) 0%, rgba(9,11,18,0.1) 45%, rgba(12,15,25,0.96) 100%);
+    }
+    .anime-cover-badges {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .anime-card-body {
+      padding: 8px 13px 13px;
+      display: grid;
+      gap: 5px;
+    }
+
+    /* Upload Row with Thumbnail */
+    .upload-row {
+      width: 100%;
+      text-align: left;
+      background: rgba(9, 11, 18, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      gap: 11px;
+      align-items: center;
+    }
+    .upload-thumb {
+      width: 78px;
+      height: 52px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
     }
 
     .item-top {
@@ -288,30 +410,31 @@
     }
 
     .item-title {
-      font-weight: 650;
+      font-weight: 680;
       font-size: 0.94rem;
       word-break: break-word;
     }
 
     .tags { display: flex; gap: 6px; flex-wrap: wrap; }
     .tag {
-      font-size: 0.72rem;
-      font-weight: 650;
+      font-size: 0.71rem;
+      font-weight: 700;
       padding: 3px 8px;
       border-radius: 999px;
-      background: var(--surface-2);
-      color: #c4b5fd;
+      background: rgba(25, 32, 51, 0.92);
+      color: #d8b4fe;
       border: 1px solid var(--border);
+      backdrop-filter: blur(6px);
     }
     .tag.src { color: var(--muted); }
-    .tag.next { background: rgba(34, 197, 94, 0.16); color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
-    .tag.lock { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
+    .tag.next { background: rgba(34, 197, 94, 0.2); color: #86efac; border-color: rgba(34, 197, 94, 0.45); }
+    .tag.lock { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
 
     .countdown-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.12), rgba(9, 11, 18, 0.9));
+      border: 1px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 13px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -320,10 +443,12 @@
     }
     .countdown-time {
       font-variant-numeric: tabular-nums;
-      font-size: 1.35rem;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      color: #e9d5ff;
+      font-size: 1.45rem;
+      font-weight: 850;
+      letter-spacing: 0.03em;
+      background: linear-gradient(135deg, #fff, #c4b5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .stats-grid {
@@ -332,29 +457,29 @@
       gap: 8px;
     }
     .stat-card {
-      background: var(--bg);
+      background: rgba(9, 11, 18, 0.8);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
+      border-radius: 12px;
+      padding: 11px 8px;
       text-align: center;
     }
-    .stat-num { font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .stat-num { font-size: 1.18rem; font-weight: 850; font-variant-numeric: tabular-nums; }
     .stat-lbl { font-size: 0.74rem; color: var(--muted); }
 
     .toast {
       position: fixed;
       left: 50%;
-      bottom: calc(18px + env(safe-area-inset-bottom));
+      bottom: calc(82px + env(safe-area-inset-bottom));
       transform: translateX(-50%);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+      background: rgba(25, 32, 51, 0.96);
+      border: 1px solid var(--border-strong);
       color: var(--text);
       padding: 10px 16px;
       border-radius: 999px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-      z-index: 50;
+      font-size: 0.84rem;
+      font-weight: 650;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      z-index: 60;
       max-width: calc(100vw - 32px);
       text-align: center;
     }
@@ -364,13 +489,23 @@
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 18px;
-      width: min(500px, calc(100vw - 24px));
-      max-height: 88dvh;
+      width: min(500px, calc(100vw - 20px));
+      max-height: 86dvh;
       overflow: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
     }
-    dialog::backdrop { background: rgba(0, 0, 0, 0.72); }
+    @media (max-width: 560px) {
+      dialog {
+        margin-bottom: 0;
+        width: 100vw;
+        max-width: 100vw;
+        border-radius: 20px 20px 0 0;
+        padding-bottom: calc(22px + env(safe-area-inset-bottom));
+      }
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(4px); }
     .field { display: grid; gap: 6px; }
     label { font-size: 0.82rem; font-weight: 650; color: var(--muted); }
     a.btn-link {
@@ -387,7 +522,7 @@
     <div class="header-row">
       <div class="brand">
         <div class="brand-badge">WOS</div>
-        <span>WOS Topics</span>
+        <span>WOS Entertainment</span>
       </div>
       <div class="row">
         <button id="btn-sync" class="small" type="button" title="Sync now">Sync</button>
@@ -400,18 +535,6 @@
   </header>
 
   <main>
-    <div class="tabs" role="tablist" aria-label="WOS Topics Sections">
-      <button class="tab-btn" role="tab" id="tab-queue" aria-selected="true" aria-controls="panel-queue" type="button">
-        Today's Queue (<span id="queue-count">0</span>)
-      </button>
-      <button class="tab-btn" role="tab" id="tab-topics" aria-selected="false" aria-controls="panel-topics" type="button">
-        All Topics (<span id="topics-count">0</span>)
-      </button>
-      <button class="tab-btn" role="tab" id="tab-controls" aria-selected="false" aria-controls="panel-controls" type="button">
-        Controls
-      </button>
-    </div>
-
     <!-- TAB 1: TODAY'S QUEUE -->
     <section id="panel-queue" class="panel" role="tabpanel" aria-labelledby="tab-queue">
       <div id="lock-banner" class="banner" hidden>
@@ -436,7 +559,7 @@
             </select>
           </div>
           <div class="row">
-            <button class="primary" type="submit">+ Add to Today's Queue</button>
+            <button class="primary" type="submit" style="width: 100%;">+ Add to Today's Queue</button>
           </div>
         </form>
       </div>
@@ -453,12 +576,12 @@
       </div>
     </section>
 
-    <!-- TAB 2: ALL POSSIBLE TOPICS -->
+    <!-- TAB 2: ALL TOPICS -->
     <section id="panel-topics" class="panel" role="tabpanel" aria-labelledby="tab-topics" hidden>
       <div class="card">
         <div class="card-title">
-          <span>Topics &amp; Live News</span>
-          <button id="btn-refresh-feed" class="small primary" type="button">Refresh Topics</button>
+          <span>Explore Topics &amp; News</span>
+          <button id="btn-refresh-feed" class="small primary" type="button">Refresh</button>
         </div>
 
         <div class="subtabs" role="group" aria-label="Topics View Mode">
@@ -467,8 +590,8 @@
         </div>
 
         <p id="feed-meta" class="muted">Loading scouted topics...</p>
-        <input id="topic-search" type="search" placeholder="Search news, topics, characters, franchises..." />
-        <div id="franchise-chips" class="chips" role="group" aria-label="Filter by franchise"></div>
+        <input id="topic-search" type="search" placeholder="Search anime, manga, news..." />
+        <div id="franchise-chips" class="chips" role="group" aria-label="Filter by anime"></div>
         <div id="topics-list" class="list"></div>
       </div>
     </section>
@@ -493,8 +616,6 @@
           <div class="countdown-time" id="countdown-timer">--:--:--</div>
         </div>
 
-        <hr style="border: 0; border-top: 1px solid var(--border); width: 100%; margin: 2px 0;" />
-
         <div class="row" style="justify-content: space-between;">
           <div class="grow">
             <div class="item-title">Run Short Pipeline Now</div>
@@ -506,16 +627,17 @@
 
       <div class="card">
         <div class="card-title">
-          <span>Recent Uploads (Tap for Live Views)</span>
-          <button id="btn-refresh-views" class="small" type="button">Refresh Views</button>
+          <span>Recent Uploads</span>
+          <button id="btn-refresh-views" class="small primary" type="button">Refresh Live Views</button>
         </div>
+        <p class="muted" id="views-meta">Tap any Short to inspect live YouTube views, likes &amp; comments.</p>
         <div id="recent-list" class="list"></div>
       </div>
 
       <div class="card">
         <h2 class="card-title">3h-Prior Phone Notifications</h2>
         <p class="muted">
-          To get a push alert on both phones at <strong>3:15 PM IST</strong> when a topic locks: install the free <strong>ntfy</strong> app on Android/iOS, subscribe to your secret topic name, and add that topic name as <code>NTFY_TOPIC</code> in GitHub Repo Secrets.
+          To get a push alert on both phones at <strong>3:15 PM IST</strong> when a topic locks: install the free <strong>ntfy</strong> app on Android/iOS, subscribe to your secret topic name, and add it as <code>NTFY_TOPIC</code> in GitHub Repo Secrets.
         </p>
         <div class="row">
           <button id="btn-enable-browser-notif" class="small" type="button">Enable In-Browser Alerts</button>
@@ -523,6 +645,25 @@
       </div>
     </section>
   </main>
+
+  <!-- Bottom Mobile Tab Bar -->
+  <nav class="bottom-nav" aria-label="Primary Navigation">
+    <div class="bottom-nav-inner" role="tablist">
+      <button class="nav-btn" role="tab" id="tab-queue" aria-selected="true" aria-controls="panel-queue" type="button">
+        <span class="nav-badge" id="queue-count">0</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        <span>Queue</span>
+      </button>
+      <button class="nav-btn" role="tab" id="tab-topics" aria-selected="false" aria-controls="panel-topics" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Topics</span>
+      </button>
+      <button class="nav-btn" role="tab" id="tab-controls" aria-selected="false" aria-controls="panel-controls" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.41 1.11H21a2 2 0 1 1 0 4h-.09c-.64.09-1.15.51-1.51 1.09z"/></svg>
+        <span>Controls</span>
+      </button>
+    </div>
+  </nav>
 
   <!-- Anime Event -> Topic Ideas Modal -->
   <dialog id="news-dialog" aria-labelledby="news-dialog-title">
@@ -533,7 +674,7 @@
       </div>
       <div id="news-dialog-headline" class="item-title"></div>
       <p id="news-dialog-summary" class="muted"></p>
-      <div class="item-title" style="font-size: 0.85rem; color: #c4b5fd;">Tap a topic idea to add to Today's Queue:</div>
+      <div class="item-title" style="font-size: 0.84rem; color: #d8b4fe;">Tap a topic idea to add to Today's Queue:</div>
       <div id="news-dialog-titles" class="list"></div>
     </div>
   </dialog>
@@ -542,7 +683,7 @@
   <dialog id="video-dialog" aria-labelledby="video-dialog-title">
     <div class="list">
       <div class="card-title">
-        <span id="video-dialog-title">Upload Live Stats</span>
+        <span id="video-dialog-title">Live YouTube Stats</span>
         <button id="btn-close-video" class="small" type="button">Close</button>
       </div>
       <div id="video-modal-name" class="item-title"></div>
@@ -563,7 +704,7 @@
       </div>
       <div id="video-modal-updated" class="muted"></div>
       <div class="row" style="justify-content: space-between;">
-        <a id="video-yt-link" class="btn-link" href="#" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>
+        <a id="video-yt-link" class="btn-link" href="#" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
         <button id="btn-modal-refresh-views" class="small primary" type="button">Refresh Live Views</button>
       </div>
     </div>
@@ -616,15 +757,14 @@
         "One Piece",
         "Black Clover",
         "General Anime",
-        "Viewer Debate",
         "Other"
       ];
 
       let cfg = loadConfig();
       let stateData = null;
       let stateSha = null;
-      let feedData = { generated_at: null, news_items: [], anime_events: [], live_views: {} };
-      let topicsViewMode = "anime"; // "news" | "anime"
+      let feedData = { generated_at: null, news_items: [], anime_events: [], recent_uploads: [], live_views: {} };
+      let topicsViewMode = "anime"; // "anime" | "news"
       let activeFilter = "All";
       let searchText = "";
       let toastTimer = null;
@@ -651,7 +791,7 @@
         el.textContent = msg;
         el.hidden = false;
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
+        toastTimer = setTimeout(() => { el.hidden = true; }, 3400);
       }
 
       function setConnStatus(mode, label) {
@@ -752,7 +892,7 @@
           const res = await fetch(`./topics_feed.json?_t=${Date.now()}`);
           if (res.ok) feedData = await res.json();
         } catch {
-          feedData = { generated_at: null, topics: [], news_items: [], live_views: {} };
+          feedData = { generated_at: null, news_items: [], anime_events: [], recent_uploads: [], live_views: {} };
         }
       }
 
@@ -859,7 +999,7 @@
             ? "Auto-Selected & Locked for Today's 6:20 PM IST Upload"
             : "Locked for Today's 6:20 PM IST Upload";
           $("lock-banner-sub").textContent =
-            `${first.franchise ? `[${first.franchise}] ` : ""}${first.topic} — Remove or replace before 6:20 PM IST if you want a different topic.`;
+            `${first.franchise ? `[${first.franchise}] ` : ""}${first.topic} — Remove or replace before 6:20 PM IST to change.`;
         } else {
           lockBanner.hidden = true;
         }
@@ -875,7 +1015,7 @@
         if (queue.length === 0) {
           const p = document.createElement("p");
           p.className = "muted";
-          p.textContent = "No topics queued yet. Pick from 'All Topics' or add a custom topic above.";
+          p.textContent = "No topics queued yet. Open Topics or add a custom topic above.";
           list.appendChild(p);
           return;
         }
@@ -1018,17 +1158,16 @@
 
         const allEvents = Array.isArray(feedData.anime_events) ? feedData.anime_events : [];
         const allNews = Array.isArray(feedData.news_items) ? feedData.news_items : [];
-        $("topics-count").textContent = String(allEvents.length + allNews.length);
 
         const meta = $("feed-meta");
         if (feedData.generated_at) {
           const dt = new Date(feedData.generated_at);
-          meta.textContent = `Updated ${dt.toLocaleString()} • ${allNews.length} news • ${allEvents.length} anime hubs`;
+          meta.textContent = `Updated ${dt.toLocaleString()} • ${allEvents.length} anime • ${allNews.length} news`;
         } else {
-          meta.textContent = "No topics_feed.json yet — tap 'Refresh Topics' to scout live anime news & trends.";
+          meta.textContent = "No topics_feed.json yet — tap 'Refresh' to scout live anime news & trends.";
         }
 
-        const coreSet = new Set(["Jujutsu Kaisen", "Solo Leveling", "One Piece", "Black Clover", "Viewer Debate", "General Anime"]);
+        const coreSet = new Set(["Jujutsu Kaisen", "Solo Leveling", "One Piece", "Black Clover", "General Anime"]);
         const q = searchText.trim().toLowerCase();
 
         if (topicsViewMode === "news") {
@@ -1046,7 +1185,7 @@
           if (filteredNews.length === 0) {
             const p = document.createElement("p");
             p.className = "muted";
-            p.textContent = "No matching news stories found. Try switching filter to 'All' or tap 'Refresh Topics'.";
+            p.textContent = "No matching news stories found.";
             list.appendChild(p);
             return;
           }
@@ -1086,7 +1225,7 @@
           return;
         }
 
-        // By Anime view: clickable anime season/manga/event cards -> opens topic ideas modal
+        // By Anime view: sleek hero cards with cover image + gradient + topic ideas modal
         const filteredEvents = allEvents.filter((item) => {
           const fr = item.franchise || "";
           if (activeFilter === "Other") {
@@ -1109,8 +1248,11 @@
         filteredEvents.forEach((item) => {
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "item-clickable";
+          btn.className = "anime-card";
           btn.addEventListener("click", () => openAnimeEventModal(item));
+
+          const wrap = document.createElement("div");
+          wrap.className = "anime-cover-wrap";
 
           if (item.image_url) {
             const img = document.createElement("img");
@@ -1119,41 +1261,46 @@
             img.alt = item.franchise || item.title;
             img.loading = "lazy";
             img.addEventListener("error", () => { img.hidden = true; });
-            btn.appendChild(img);
+            wrap.appendChild(img);
           }
+
+          const grad = document.createElement("div");
+          grad.className = "anime-cover-grad";
+          wrap.appendChild(grad);
+
+          const badges = document.createElement("div");
+          badges.className = "anime-cover-badges";
+
+          const frTag = document.createElement("span");
+          frTag.className = "tag";
+          frTag.textContent = item.franchise || "Anime";
+          badges.appendChild(frTag);
+
+          const cntTag = document.createElement("span");
+          cntTag.className = "tag next";
+          const nIdeas = Array.isArray(item.topic_ideas) ? item.topic_ideas.length : 1;
+          cntTag.textContent = `${nIdeas} ideas →`;
+          badges.appendChild(cntTag);
+
+          wrap.appendChild(badges);
+          btn.appendChild(wrap);
+
+          const body = document.createElement("div");
+          body.className = "anime-card-body";
 
           const title = document.createElement("div");
           title.className = "item-title";
           title.textContent = item.title;
-          btn.appendChild(title);
+          body.appendChild(title);
 
           if (item.subtitle) {
             const sub = document.createElement("div");
             sub.className = "muted";
             sub.textContent = item.subtitle;
-            btn.appendChild(sub);
+            body.appendChild(sub);
           }
 
-          const tags = document.createElement("div");
-          tags.className = "tags";
-          const frTag = document.createElement("span");
-          frTag.className = "tag";
-          frTag.textContent = item.franchise || "Anime";
-          tags.appendChild(frTag);
-
-          const cntTag = document.createElement("span");
-          cntTag.className = "tag next";
-          const nIdeas = Array.isArray(item.topic_ideas) ? item.topic_ideas.length : 1;
-          cntTag.textContent = `${nIdeas} topic ideas →`;
-          tags.appendChild(cntTag);
-
-          if (item.source) {
-            const sTag = document.createElement("span");
-            sTag.className = "tag src";
-            sTag.textContent = item.source;
-            tags.appendChild(sTag);
-          }
-          btn.appendChild(tags);
+          btn.appendChild(body);
           list.appendChild(btn);
         });
       }
@@ -1166,7 +1313,6 @@
           return;
         }
 
-        // Next 18:20 IST (12:50 UTC)
         const now = new Date();
         const istOffsetMs = 5.5 * 3600 * 1000;
         const istNow = new Date(now.getTime() + istOffsetMs);
@@ -1195,25 +1341,21 @@
       function openVideoModal(u) {
         const live = (feedData.live_views && u.video_id) ? feedData.live_views[u.video_id] : null;
         const cachedMetrics = u.metrics || u.vel_3h_metrics || {};
-        const views = live ? live.views : (cachedMetrics.views ?? "-");
-        const likes = live ? live.likes : (cachedMetrics.likes ?? "-");
-        const comments = live ? live.comments : (cachedMetrics.comments ?? "-");
+        const views = u.views ?? (live ? live.views : (cachedMetrics.views ?? "-"));
+        const likes = u.likes ?? (live ? live.likes : (cachedMetrics.likes ?? "-"));
+        const comments = u.comments ?? (live ? live.comments : (cachedMetrics.comments ?? "-"));
 
         $("video-modal-name").textContent = u.title || u.topic_slug || u.video_id;
         $("video-modal-meta").textContent =
-          `${u.franchise || "Anime"} • Uploaded ${u.uploaded_at ? new Date(u.uploaded_at).toLocaleString() : ""}`;
+          `${u.franchise || "YouTube Short"} • ${u.uploaded_at ? new Date(u.uploaded_at).toLocaleString() : ""}`;
         $("stat-views").textContent = typeof views === "number" ? views.toLocaleString() : String(views);
         $("stat-likes").textContent = typeof likes === "number" ? likes.toLocaleString() : String(likes);
         $("stat-comments").textContent = typeof comments === "number" ? comments.toLocaleString() : String(comments);
 
-        if (live && live.updated_at) {
-          $("video-modal-updated").textContent = `Live YouTube stats synced: ${new Date(live.updated_at).toLocaleString()}`;
-        } else if (cachedMetrics.checked_at || u.evaluated_at) {
-          const ts = cachedMetrics.checked_at || u.evaluated_at;
-          $("video-modal-updated").textContent = `Cached stats from: ${new Date(ts).toLocaleString()} (tap Refresh Live Views for latest)`;
-        } else {
-          $("video-modal-updated").textContent = "Tap 'Refresh Live Views' to fetch current YouTube view count.";
-        }
+        const updatedTs = u.updated_at || (live && live.updated_at) || cachedMetrics.checked_at || u.evaluated_at;
+        $("video-modal-updated").textContent = updatedTs
+          ? `Live stats synced: ${new Date(updatedTs).toLocaleString()}`
+          : "Tap 'Refresh Live Views' to fetch current YouTube stats.";
 
         const link = $("video-yt-link");
         if (u.video_id) {
@@ -1245,43 +1387,68 @@
 
         const recent = $("recent-list");
         recent.textContent = "";
-        const uploads = (stateData && Array.isArray(stateData.uploaded_shorts))
-          ? stateData.uploaded_shorts.slice(-8).reverse()
-          : [];
-        if (uploads.length === 0) {
+
+        // Prefer live channel uploads from YouTube API, fall back to state.json uploaded_shorts
+        const liveUploads = Array.isArray(feedData.recent_uploads) && feedData.recent_uploads.length > 0
+          ? feedData.recent_uploads
+          : ((stateData && Array.isArray(stateData.uploaded_shorts))
+            ? stateData.uploaded_shorts.slice(-10).reverse()
+            : []);
+
+        if (liveUploads.length > 0 && liveUploads[0].updated_at) {
+          $("views-meta").textContent = `Live from YouTube • Synced ${new Date(liveUploads[0].updated_at).toLocaleString()}`;
+        }
+
+        if (liveUploads.length === 0) {
           const p = document.createElement("p");
           p.className = "muted";
-          p.textContent = "No recent uploads loaded.";
+          p.textContent = "No recent uploads loaded yet. Tap 'Refresh Live Views'.";
           recent.appendChild(p);
           return;
         }
-        uploads.forEach((u) => {
+
+        liveUploads.forEach((u) => {
           const live = (feedData.live_views && u.video_id) ? feedData.live_views[u.video_id] : null;
           const cached = u.metrics || u.vel_3h_metrics || {};
-          const viewCount = live ? live.views : cached.views;
+          const viewCount = u.views ?? (live ? live.views : cached.views);
 
           const row = document.createElement("button");
           row.type = "button";
-          row.className = "item-clickable";
+          row.className = "upload-row";
           row.addEventListener("click", () => openVideoModal(u));
 
-          const top = document.createElement("div");
-          top.className = "item-top";
+          const thumb = document.createElement("img");
+          thumb.className = "upload-thumb";
+          thumb.src = u.thumbnail || (u.video_id ? `https://i.ytimg.com/vi/${encodeURIComponent(u.video_id)}/mqdefault.jpg` : "");
+          thumb.alt = u.title || "Short thumbnail";
+          thumb.loading = "lazy";
+          row.appendChild(thumb);
+
+          const info = document.createElement("div");
+          info.className = "list";
+          info.style.gap = "5px";
+
           const title = document.createElement("div");
           title.className = "item-title";
           title.textContent = u.title || u.topic_slug || u.video_id || "Short";
-          top.appendChild(title);
+          info.appendChild(title);
+
+          const bottom = document.createElement("div");
+          bottom.className = "row";
+          bottom.style.justifyContent = "space-between";
+
+          const sub = document.createElement("span");
+          sub.className = "muted";
+          sub.textContent = u.uploaded_at ? new Date(u.uploaded_at).toLocaleDateString() : "";
+          bottom.appendChild(sub);
 
           const badge = document.createElement("span");
           badge.className = "tag next";
-          badge.textContent = typeof viewCount === "number" ? `${viewCount.toLocaleString()} views` : "View stats →";
-          top.appendChild(badge);
-          row.appendChild(top);
+          badge.textContent = typeof viewCount === "number" ? `${viewCount.toLocaleString()} views` : "Stats →";
+          bottom.appendChild(badge);
 
-          const sub = document.createElement("div");
-          sub.className = "muted";
-          sub.textContent = `${u.franchise || "Anime"} • ${u.uploaded_at ? new Date(u.uploaded_at).toLocaleDateString() : ""}`;
-          row.appendChild(sub);
+          info.appendChild(bottom);
+          row.appendChild(info);
           recent.appendChild(row);
         });
       }
@@ -1300,7 +1467,7 @@
         $("settings-dialog").showModal();
       }
 
-      // Tabs
+      // Bottom Tabs
       const tabs = [
         ["tab-queue", "panel-queue"],
         ["tab-topics", "panel-topics"],
@@ -1313,20 +1480,21 @@
             $(t).setAttribute("aria-selected", String(active));
             $(p).hidden = !active;
           });
+          window.scrollTo({ top: 0, behavior: "smooth" });
         });
       });
 
-      // Subtabs (General News vs By Anime)
-      $("view-news").addEventListener("click", () => {
-        topicsViewMode = "news";
-        $("view-news").setAttribute("aria-pressed", "true");
-        $("view-anime").setAttribute("aria-pressed", "false");
-        renderTopics();
-      });
+      // Subtabs (By Anime vs General News)
       $("view-anime").addEventListener("click", () => {
         topicsViewMode = "anime";
-        $("view-news").setAttribute("aria-pressed", "false");
         $("view-anime").setAttribute("aria-pressed", "true");
+        $("view-news").setAttribute("aria-pressed", "false");
+        renderTopics();
+      });
+      $("view-news").addEventListener("click", () => {
+        topicsViewMode = "news";
+        $("view-anime").setAttribute("aria-pressed", "false");
+        $("view-news").setAttribute("aria-pressed", "true");
         renderTopics();
       });
 
@@ -1383,20 +1551,33 @@
         renderTopics();
       });
 
-      async function triggerRefreshFeed() {
+      async function triggerRefreshAndPoll() {
+        const prevGenerated = feedData.generated_at;
         try {
           await triggerWorkflow("scout_topics.yml");
-          showToast("Refreshing topics & live views! Tap Sync in ~30s.");
+          showToast("Refreshing live YouTube views & topics...");
+          let checks = 0;
+          const timer = setInterval(async () => {
+            checks += 1;
+            await fetchTopicsFeed();
+            if (feedData.generated_at && feedData.generated_at !== prevGenerated) {
+              clearInterval(timer);
+              renderAll();
+              showToast("Live views & topics updated!");
+            } else if (checks >= 9) {
+              clearInterval(timer);
+            }
+          }, 5000);
         } catch (err) {
           showToast(err.message);
         }
       }
 
-      $("btn-refresh-feed").addEventListener("click", triggerRefreshFeed);
-      $("btn-refresh-views").addEventListener("click", triggerRefreshFeed);
+      $("btn-refresh-feed").addEventListener("click", triggerRefreshAndPoll);
+      $("btn-refresh-views").addEventListener("click", triggerRefreshAndPoll);
       $("btn-modal-refresh-views").addEventListener("click", () => {
         $("video-dialog").close();
-        triggerRefreshFeed();
+        triggerRefreshAndPoll();
       });
 
       $("btn-toggle-pause").addEventListener("click", async () => {
