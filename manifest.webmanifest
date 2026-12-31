@@ -1,6 +1,6 @@
 {
-  "name": "WOS Entertainment Topics",
-  "short_name": "WOS Topics",
+  "name": "WOS Entertainment",
+  "short_name": "WOS",
   "description": "Browse scouted anime Short topics and set today's queue for WOS Entertainment across devices.",
   "start_url": "./index.html",
   "scope": "./",
