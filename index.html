@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0b0d14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>WOS Topics</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0d14;
+      --surface: #141824;
+      --surface-2: #1c2233;
+      --border: #2a3248;
+      --text: #f3f5fa;
+      --muted: #98a2bd;
+      --accent: #8b5cf6;
+      --accent-2: #ec4899;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 13, 20, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .header-row {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-size: 0.75rem;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.ok { background: var(--ok); }
+    .dot.warn { background: var(--warn); }
+    .dot.err { background: var(--danger); }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 16px 32px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 9px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--surface-2);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px var(--border);
+    }
+
+    .panel[hidden] { display: none; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .muted { color: var(--muted); font-size: 0.84rem; margin: 0; }
+
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .grow { flex: 1; min-width: 160px; }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font: inherit;
+      font-size: 0.94rem;
+    }
+    input:focus, select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    button {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 13px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+      color: #fff;
+    }
+    button.danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+    button.small { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      white-space: nowrap;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .chip[aria-pressed="true"] {
+      background: rgba(139, 92, 246, 0.2);
+      border-color: var(--accent);
+      color: #e9d5ff;
+    }
+
+    .list { display: grid; gap: 10px; }
+
+    .item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .item-title {
+      font-weight: 650;
+      font-size: 0.94rem;
+      word-break: break-word;
+    }
+
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 650;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: #c4b5fd;
+      border: 1px solid var(--border);
+    }
+    .tag.src { color: var(--muted); }
+    .tag.next { background: rgba(34, 197, 94, 0.16); color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      z-index: 50;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    .toast[hidden] { display: none; }
+
+    dialog {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      width: min(460px, calc(100vw - 24px));
+      max-height: 90dvh;
+      overflow: auto;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+    .field { display: grid; gap: 6px; }
+    label { font-size: 0.82rem; font-weight: 650; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-row">
+      <div class="brand">
+        <div class="brand-badge">WOS</div>
+        <span>WOS Topics</span>
+      </div>
+      <div class="row">
+        <button id="btn-sync" class="small" type="button" title="Sync now">Sync</button>
+        <button id="btn-settings" class="status-pill" type="button">
+          <span id="conn-dot" class="dot"></span>
+          <span id="conn-label">Connect</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs" role="tablist" aria-label="WOS Topics Sections">
+      <button class="tab-btn" role="tab" id="tab-queue" aria-selected="true" aria-controls="panel-queue" type="button">
+        Today's Queue (<span id="queue-count">0</span>)
+      </button>
+      <button class="tab-btn" role="tab" id="tab-topics" aria-selected="false" aria-controls="panel-topics" type="button">
+        All Topics (<span id="topics-count">0</span>)
+      </button>
+      <button class="tab-btn" role="tab" id="tab-controls" aria-selected="false" aria-controls="panel-controls" type="button">
+        Controls
+      </button>
+    </div>
+
+    <!-- TAB 1: TODAY'S QUEUE -->
+    <section id="panel-queue" class="panel" role="tabpanel" aria-labelledby="tab-queue">
+      <div class="card">
+        <h2 class="card-title">Add Custom Topic for Today</h2>
+        <form id="custom-topic-form" class="list">
+          <div class="row">
+            <div class="grow">
+              <input id="custom-topic-input" type="text" maxlength="120" required
+                placeholder="e.g. Sukuna vs Mahoraga: Why Shibuya broke power scaling" />
+            </div>
+            <select id="custom-franchise" style="width: auto; min-width: 150px;" aria-label="Franchise">
+              <option value="Jujutsu Kaisen">Jujutsu Kaisen</option>
+              <option value="Solo Leveling">Solo Leveling</option>
+              <option value="One Piece">One Piece</option>
+              <option value="Black Clover">Black Clover</option>
+              <option value="">Auto / Other</option>
+            </select>
+          </div>
+          <div class="row">
+            <button class="primary" type="submit">+ Add to Today's Queue</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Today's Topic Queue</span>
+          <button id="btn-clear-queue" class="small danger" type="button">Clear All</button>
+        </div>
+        <p class="muted">
+          Before making a Short, WOS Entertainment picks <strong>#1</strong> from this list and removes it after upload. Syncs across all your devices.
+        </p>
+        <div id="queue-list" class="list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ALL POSSIBLE TOPICS -->
+    <section id="panel-topics" class="panel" role="tabpanel" aria-labelledby="tab-topics" hidden>
+      <div class="card">
+        <div class="card-title">
+          <span>Scouted Topics Feed</span>
+          <button id="btn-refresh-feed" class="small primary" type="button">Refresh Topics</button>
+        </div>
+        <p id="feed-meta" class="muted">Loading scouted topics...</p>
+        <input id="topic-search" type="search" placeholder="Search topics, characters, franchises..." />
+        <div id="franchise-chips" class="chips" role="group" aria-label="Filter by franchise"></div>
+        <div id="topics-list" class="list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CONTROLS -->
+    <section id="panel-controls" class="panel" role="tabpanel" aria-labelledby="tab-controls" hidden>
+      <div class="card">
+        <h2 class="card-title">Autopilot Controls</h2>
+        <div class="row" style="justify-content: space-between;">
+          <div>
+            <div class="item-title">Pause Daily Uploads</div>
+            <p class="muted" id="pause-status">Checking state...</p>
+          </div>
+          <button id="btn-toggle-pause" type="button">Toggle Pause</button>
+        </div>
+        <hr style="border: 0; border-top: 1px solid var(--border); width: 100%; margin: 2px 0;" />
+        <div class="row" style="justify-content: space-between;">
+          <div>
+            <div class="item-title">Run Short Pipeline Now</div>
+            <p class="muted">Triggers GitHub Actions to generate &amp; upload from #1 in your queue.</p>
+          </div>
+          <button id="btn-run-now" class="primary" type="button">Run Now</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Recent Uploads</h2>
+        <div id="recent-list" class="list"></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <form id="settings-form" method="dialog" class="list">
+      <div class="card-title">
+        <span id="settings-title">Device Connection (Saved Locally)</span>
+        <button id="btn-close-settings" class="small" type="button">Close</button>
+      </div>
+      <p class="muted">
+        Stored in your phone's browser storage so it stays connected after restarts. Use the same repo + token on both phones to stay in sync.
+      </p>
+      <div class="field">
+        <label for="cfg-repo">GitHub Repository (owner/repo)</label>
+        <input id="cfg-repo" type="text" required placeholder="DhruvSuvarna-Dev/anime-shorts-autopilot" />
+      </div>
+      <div class="field">
+        <label for="cfg-branch">Branch</label>
+        <input id="cfg-branch" type="text" required placeholder="main" />
+      </div>
+      <div class="field">
+        <label for="cfg-token">GitHub Fine-Grained Token (Contents + Actions: Read &amp; Write)</label>
+        <input id="cfg-token" type="password" autocomplete="off" placeholder="github_pat_..." />
+      </div>
+      <div class="row" style="justify-content: flex-end;">
+        <button type="submit" class="primary">Save &amp; Connect</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "wos_topics_config_v1";
+      const DEFAULT_CFG = {
+        repo: "DhruvSuvarna-Dev/anime-shorts-autopilot",
+        branch: "main",
+        token: ""
+      };
+
+      const FRANCHISE_FILTERS = [
+        "All",
+        "Jujutsu Kaisen",
+        "Solo Leveling",
+        "One Piece",
+        "Black Clover",
+        "Viewer Debate",
+        "Other"
+      ];
+
+      let cfg = loadConfig();
+      let stateData = null;
+      let stateSha = null;
+      let feedData = { generated_at: null, topics: [] };
+      let activeFilter = "All";
+      let searchText = "";
+      let toastTimer = null;
+
+      const $ = (id) => document.getElementById(id);
+
+      function loadConfig() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...DEFAULT_CFG };
+          return { ...DEFAULT_CFG, ...JSON.parse(raw) };
+        } catch {
+          return { ...DEFAULT_CFG };
+        }
+      }
+
+      function saveConfig(next) {
+        cfg = next;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+      }
+
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.hidden = true; }, 3000);
+      }
+
+      function setConnStatus(mode, label) {
+        const dot = $("conn-dot");
+        dot.className = "dot " + (mode === "ok" ? "ok" : mode === "warn" ? "warn" : mode === "err" ? "err" : "");
+        $("conn-label").textContent = label;
+      }
+
+      function encodeBase64Utf8(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = "";
+        for (const b of bytes) bin += String.fromCharCode(b);
+        return btoa(bin);
+      }
+
+      function decodeBase64Utf8(b64) {
+        const bin = atob(b64.replace(/\s+/g, ""));
+        const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+        return new TextDecoder().decode(bytes);
+      }
+
+      async function ghRequest(path, options = {}) {
+        const headers = {
+          Accept: "application/vnd.github+json",
+          ...(options.headers || {})
+        };
+        if (cfg.token) headers.Authorization = `Bearer ${cfg.token}`;
+        const res = await fetch(`https://api.github.com${path}`, { ...options, headers });
+        if (!res.ok) {
+          const errText = await res.text().catch(() => "");
+          const err = new Error(`GitHub ${res.status}: ${errText.slice(0, 140)}`);
+          err.status = res.status;
+          throw err;
+        }
+        if (res.status === 204) return null;
+        return res.json();
+      }
+
+      async function fetchStateFromGitHub() {
+        const file = await ghRequest(
+          `/repos/${cfg.repo}/contents/state.json?ref=${encodeURIComponent(cfg.branch)}&_t=${Date.now()}`
+        );
+        stateSha = file.sha;
+        stateData = JSON.parse(decodeBase64Utf8(file.content));
+        if (!Array.isArray(stateData.daily_topic_queue)) stateData.daily_topic_queue = [];
+      }
+
+      async function saveStateToGitHub(mutator, commitMsg) {
+        if (!cfg.token) {
+          openSettings();
+          showToast("Add your GitHub token in Settings to save changes.");
+          return false;
+        }
+        for (let attempt = 0; attempt < 3; attempt++) {
+          await fetchStateFromGitHub();
+          mutator(stateData);
+          const body = {
+            message: commitMsg,
+            content: encodeBase64Utf8(JSON.stringify(stateData, null, 2) + "\n"),
+            sha: stateSha,
+            branch: cfg.branch
+          };
+          try {
+            const updated = await ghRequest(`/repos/${cfg.repo}/contents/state.json`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body)
+            });
+            stateSha = updated.content.sha;
+            renderAll();
+            return true;
+          } catch (err) {
+            if (err.status === 409 && attempt < 2) continue;
+            throw err;
+          }
+        }
+        return false;
+      }
+
+      async function fetchTopicsFeed() {
+        if (cfg.token) {
+          try {
+            const file = await ghRequest(
+              `/repos/${cfg.repo}/contents/docs/topics_feed.json?ref=${encodeURIComponent(cfg.branch)}&_t=${Date.now()}`
+            );
+            feedData = JSON.parse(decodeBase64Utf8(file.content));
+            return;
+          } catch {
+            // Fall through to relative fetch
+          }
+        }
+        try {
+          const res = await fetch(`./topics_feed.json?_t=${Date.now()}`);
+          if (res.ok) feedData = await res.json();
+        } catch {
+          feedData = { generated_at: null, topics: [] };
+        }
+      }
+
+      async function syncAll() {
+        setConnStatus("warn", "Syncing...");
+        try {
+          await fetchTopicsFeed();
+          if (cfg.token) {
+            await fetchStateFromGitHub();
+            setConnStatus("ok", "Synced");
+          } else {
+            setConnStatus("warn", "Read-Only");
+          }
+        } catch (err) {
+          setConnStatus("err", "Error");
+          showToast(err.message || "Sync failed");
+        }
+        renderAll();
+      }
+
+      function makeId() {
+        return `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      async function addTopicToQueue(topic, franchise) {
+        const cleanTopic = String(topic || "").trim();
+        if (!cleanTopic) return;
+        const ok = await saveStateToGitHub((st) => {
+          if (!Array.isArray(st.daily_topic_queue)) st.daily_topic_queue = [];
+          const exists = st.daily_topic_queue.some(
+            (q) => (typeof q === "string" ? q : q.topic || "").toLowerCase() === cleanTopic.toLowerCase()
+          );
+          if (!exists) {
+            st.daily_topic_queue.push({
+              id: makeId(),
+              topic: cleanTopic,
+              franchise: franchise || "",
+              added_at: new Date().toISOString()
+            });
+          }
+        }, `chore(topics): queue topic via WOS mobile`);
+        if (ok) showToast("Added to Today's Queue");
+      }
+
+      async function removeQueueItem(index) {
+        const ok = await saveStateToGitHub((st) => {
+          if (Array.isArray(st.daily_topic_queue)) st.daily_topic_queue.splice(index, 1);
+        }, "chore(topics): remove queued topic via WOS mobile");
+        if (ok) showToast("Removed from queue");
+      }
+
+      async function moveQueueItemUp(index) {
+        if (index <= 0) return;
+        const ok = await saveStateToGitHub((st) => {
+          const q = st.daily_topic_queue || [];
+          [q[index - 1], q[index]] = [q[index], q[index - 1]];
+        }, "chore(topics): prioritize queued topic via WOS mobile");
+        if (ok) showToast("Moved up");
+      }
+
+      async function triggerWorkflow(workflowFile, inputs = {}) {
+        if (!cfg.token) {
+          openSettings();
+          showToast("Connect GitHub token first.");
+          return;
+        }
+        await ghRequest(`/repos/${cfg.repo}/actions/workflows/${workflowFile}/dispatches`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ref: cfg.branch, inputs })
+        });
+      }
+
+      function renderQueue() {
+        const list = $("queue-list");
+        list.textContent = "";
+        const queue = (stateData && Array.isArray(stateData.daily_topic_queue)) ? stateData.daily_topic_queue : [];
+        $("queue-count").textContent = String(queue.length);
+
+        if (!cfg.token) {
+          const p = document.createElement("p");
+          p.className = "muted";
+          p.textContent = "Tap 'Connect' in the top right to link your GitHub token so both phones share Today's Queue.";
+          list.appendChild(p);
+          return;
+        }
+
+        if (queue.length === 0) {
+          const p = document.createElement("p");
+          p.className = "muted";
+          p.textContent = "No topics queued for today yet. Pick from 'All Topics' or add a custom topic above.";
+          list.appendChild(p);
+          return;
+        }
+
+        queue.forEach((entry, idx) => {
+          const topic = typeof entry === "string" ? entry : (entry.topic || "");
+          const franchise = typeof entry === "object" && entry ? (entry.franchise || "") : "";
+
+          const card = document.createElement("div");
+          card.className = "item";
+
+          const top = document.createElement("div");
+          top.className = "item-top";
+
+          const title = document.createElement("div");
+          title.className = "item-title";
+          title.textContent = `${idx + 1}. ${topic}`;
+          top.appendChild(title);
+
+          const actions = document.createElement("div");
+          actions.className = "row";
+          if (idx > 0) {
+            const upBtn = document.createElement("button");
+            upBtn.className = "small";
+            upBtn.type = "button";
+            upBtn.textContent = "Up";
+            upBtn.addEventListener("click", () => moveQueueItemUp(idx).catch((e) => showToast(e.message)));
+            actions.appendChild(upBtn);
+          }
+          const delBtn = document.createElement("button");
+          delBtn.className = "small danger";
+          delBtn.type = "button";
+          delBtn.textContent = "Remove";
+          delBtn.addEventListener("click", () => removeQueueItem(idx).catch((e) => showToast(e.message)));
+          actions.appendChild(delBtn);
+
+          top.appendChild(actions);
+          card.appendChild(top);
+
+          const tags = document.createElement("div");
+          tags.className = "tags";
+          if (idx === 0) {
+            const nextTag = document.createElement("span");
+            nextTag.className = "tag next";
+            nextTag.textContent = "Up Next";
+            tags.appendChild(nextTag);
+          }
+          if (franchise) {
+            const frTag = document.createElement("span");
+            frTag.className = "tag";
+            frTag.textContent = franchise;
+            tags.appendChild(frTag);
+          }
+          if (tags.childElementCount > 0) card.appendChild(tags);
+          list.appendChild(card);
+        });
+      }
+
+      function renderFilterChips() {
+        const box = $("franchise-chips");
+        box.textContent = "";
+        FRANCHISE_FILTERS.forEach((name) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip";
+          btn.textContent = name;
+          btn.setAttribute("aria-pressed", String(activeFilter === name));
+          btn.addEventListener("click", () => {
+            activeFilter = name;
+            renderTopics();
+            renderFilterChips();
+          });
+          box.appendChild(btn);
+        });
+      }
+
+      function renderTopics() {
+        const list = $("topics-list");
+        list.textContent = "";
+        const allTopics = Array.isArray(feedData.topics) ? feedData.topics : [];
+        $("topics-count").textContent = String(allTopics.length);
+
+        const meta = $("feed-meta");
+        if (feedData.generated_at) {
+          const dt = new Date(feedData.generated_at);
+          meta.textContent = `Updated ${dt.toLocaleString()} • ${allTopics.length} possible topics`;
+        } else {
+          meta.textContent = "No topics_feed.json yet — tap 'Refresh Topics' to scout live anime trends.";
+        }
+
+        const coreSet = new Set(["Jujutsu Kaisen", "Solo Leveling", "One Piece", "Black Clover", "Viewer Debate"]);
+        const q = searchText.trim().toLowerCase();
+        const queuedSet = new Set(
+          ((stateData && stateData.daily_topic_queue) || []).map((x) =>
+            (typeof x === "string" ? x : x.topic || "").toLowerCase()
+          )
+        );
+
+        const filtered = allTopics.filter((item) => {
+          const fr = item.franchise || "";
+          if (activeFilter === "Other") {
+            if (coreSet.has(fr)) return false;
+          } else if (activeFilter !== "All" && fr !== activeFilter) {
+            return false;
+          }
+          if (!q) return true;
+          return `${item.topic} ${fr} ${item.angle || ""} ${item.source || ""}`.toLowerCase().includes(q);
+        });
+
+        if (filtered.length === 0) {
+          const p = document.createElement("p");
+          p.className = "muted";
+          p.textContent = "No matching topics found.";
+          list.appendChild(p);
+          return;
+        }
+
+        filtered.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "item";
+
+          const top = document.createElement("div");
+          top.className = "item-top";
+
+          const title = document.createElement("div");
+          title.className = "item-title";
+          title.textContent = item.topic;
+          top.appendChild(title);
+
+          const isQueued = queuedSet.has(String(item.topic || "").toLowerCase());
+          const addBtn = document.createElement("button");
+          addBtn.type = "button";
+          addBtn.className = isQueued ? "small" : "small primary";
+          addBtn.textContent = isQueued ? "Queued" : "+ Queue";
+          addBtn.disabled = isQueued;
+          addBtn.addEventListener("click", () => {
+            addTopicToQueue(item.topic, coreSet.has(item.franchise) ? item.franchise : "")
+              .catch((e) => showToast(e.message));
+          });
+          top.appendChild(addBtn);
+          card.appendChild(top);
+
+          const tags = document.createElement("div");
+          tags.className = "tags";
+          [item.franchise, item.angle, item.source].filter(Boolean).forEach((txt, i) => {
+            const t = document.createElement("span");
+            t.className = i === 0 ? "tag" : "tag src";
+            t.textContent = txt;
+            tags.appendChild(t);
+          });
+          card.appendChild(tags);
+          list.appendChild(card);
+        });
+      }
+
+      function renderControls() {
+        const paused = Boolean(stateData && stateData.upload_paused);
+        $("pause-status").textContent = stateData
+          ? (paused ? "Uploads are PAUSED" : "Uploads are ACTIVE (scheduled)")
+          : "Connect GitHub token to view/edit.";
+        $("btn-toggle-pause").textContent = paused ? "Resume Uploads" : "Pause Uploads";
+
+        const recent = $("recent-list");
+        recent.textContent = "";
+        const uploads = (stateData && Array.isArray(stateData.uploaded_shorts))
+          ? stateData.uploaded_shorts.slice(-5).reverse()
+          : [];
+        if (uploads.length === 0) {
+          const p = document.createElement("p");
+          p.className = "muted";
+          p.textContent = "No recent uploads loaded.";
+          recent.appendChild(p);
+          return;
+        }
+        uploads.forEach((u) => {
+          const row = document.createElement("div");
+          row.className = "item";
+          const title = document.createElement("div");
+          title.className = "item-title";
+          title.textContent = u.title || u.topic_slug || u.video_id || "Short";
+          const sub = document.createElement("div");
+          sub.className = "muted";
+          sub.textContent = `${u.franchise || "Anime"} • ${u.uploaded_at ? new Date(u.uploaded_at).toLocaleDateString() : ""}`;
+          row.appendChild(title);
+          row.appendChild(sub);
+          recent.appendChild(row);
+        });
+      }
+
+      function renderAll() {
+        renderQueue();
+        renderFilterChips();
+        renderTopics();
+        renderControls();
+      }
+
+      function openSettings() {
+        $("cfg-repo").value = cfg.repo;
+        $("cfg-branch").value = cfg.branch;
+        $("cfg-token").value = cfg.token;
+        $("settings-dialog").showModal();
+      }
+
+      // Tabs
+      const tabs = [
+        ["tab-queue", "panel-queue"],
+        ["tab-topics", "panel-topics"],
+        ["tab-controls", "panel-controls"]
+      ];
+      tabs.forEach(([tabId, panelId]) => {
+        $(tabId).addEventListener("click", () => {
+          tabs.forEach(([t, p]) => {
+            const active = t === tabId;
+            $(t).setAttribute("aria-selected", String(active));
+            $(p).hidden = !active;
+          });
+        });
+      });
+
+      $("btn-settings").addEventListener("click", openSettings);
+      $("btn-close-settings").addEventListener("click", () => $("settings-dialog").close());
+      $("settings-dialog").addEventListener("click", (e) => {
+        if (e.target === $("settings-dialog")) $("settings-dialog").close();
+      });
+
+      $("settings-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        saveConfig({
+          repo: $("cfg-repo").value.trim() || DEFAULT_CFG.repo,
+          branch: $("cfg-branch").value.trim() || DEFAULT_CFG.branch,
+          token: $("cfg-token").value.trim()
+        });
+        $("settings-dialog").close();
+        await syncAll();
+        showToast("Connection saved on this device");
+      });
+
+      $("btn-sync").addEventListener("click", () => syncAll());
+
+      $("custom-topic-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const input = $("custom-topic-input");
+        const val = input.value.trim();
+        if (!val) return;
+        await addTopicToQueue(val, $("custom-franchise").value).catch((err) => showToast(err.message));
+        input.value = "";
+      });
+
+      $("btn-clear-queue").addEventListener("click", async () => {
+        if (!confirm("Clear all queued topics for today?")) return;
+        const ok = await saveStateToGitHub((st) => {
+          st.daily_topic_queue = [];
+        }, "chore(topics): clear daily queue via WOS mobile").catch((e) => showToast(e.message));
+        if (ok) showToast("Queue cleared");
+      });
+
+      $("topic-search").addEventListener("input", (e) => {
+        searchText = e.target.value;
+        renderTopics();
+      });
+
+      $("btn-refresh-feed").addEventListener("click", async () => {
+        try {
+          await triggerWorkflow("scout_topics.yml");
+          showToast("Topic scout started! Tap Sync in ~30s.");
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+
+      $("btn-toggle-pause").addEventListener("click", async () => {
+        const ok = await saveStateToGitHub((st) => {
+          st.upload_paused = !st.upload_paused;
+        }, "chore(autopilot): toggle upload_paused via WOS mobile").catch((e) => showToast(e.message));
+        if (ok) showToast("Updated pause state");
+      });
+
+      $("btn-run-now").addEventListener("click", async () => {
+        if (!confirm("Trigger Short creation & upload right now?")) return;
+        try {
+          await triggerWorkflow("anime_shorts_autopilot.yml", { mode: "full", force: "true" });
+          showToast("Pipeline triggered on GitHub Actions!");
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+
+      syncAll();
+    })();
+  </script>
+</body>
+</html>
