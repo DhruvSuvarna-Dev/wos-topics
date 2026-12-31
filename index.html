@@ -77,7 +77,112 @@
       align-items: center;
       gap: 10px;
       font-weight: 800;
-      font-size: 1.12rem;
+      font-size: 1.08rem;
+      background: transparent;
+      border: 0;
+      padding: 4px 6px 4px 2px;
+      border-radius: 12px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .brand:hover { background: rgba(255, 255, 255, 0.05); }
+    .brand-caret {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-left: -2px;
+    }
+
+    /* YouTube-style Channel Switcher Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+    }
+    .drawer-backdrop[hidden] { display: none; }
+    .drawer {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 75;
+      width: min(310px, 84vw);
+      background: #0b0e18;
+      border-right: 1px solid var(--border);
+      padding: 18px 14px calc(24px + env(safe-area-inset-bottom));
+      display: grid;
+      align-content: start;
+      gap: 14px;
+      box-shadow: 16px 0 48px rgba(0, 0, 0, 0.65);
+      transform: translateX(0);
+      transition: transform 0.2s ease-out;
+    }
+    .drawer[hidden] { display: none; }
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .ch-option {
+      width: 100%;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .ch-option[aria-current="true"] {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(236, 72, 153, 0.12));
+      border-color: var(--border-strong);
+    }
+    .ch-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid rgba(167, 139, 250, 0.6);
+      flex-shrink: 0;
+    }
+    .ch-meta { display: grid; gap: 2px; flex: 1; min-width: 0; }
+    .ch-name { font-family: "Outfit", sans-serif; font-weight: 800; font-size: 0.95rem; color: #fff; }
+    .ch-sub { font-size: 0.74rem; color: var(--muted); }
+
+    /* Standout Section Headers */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-left: 11px;
+      border-left: 3.5px solid var(--accent);
+    }
+    .sec-head.pink { border-left-color: var(--accent-2); }
+    .sec-head.cyan { border-left-color: #38bdf8; }
+    .sec-head.green { border-left-color: var(--ok); }
+    .sec-eyebrow {
+      font-size: 0.67rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #c4b5fd;
+      line-height: 1.1;
+    }
+    .sec-head.pink .sec-eyebrow { color: #f9a8d4; }
+    .sec-head.cyan .sec-eyebrow { color: #7dd3fc; }
+    .sec-head.green .sec-eyebrow { color: #86efac; }
+    .sec-title {
+      margin: 0;
+      font-family: "Outfit", sans-serif;
+      font-size: 1.14rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.2;
     }
 
     .brand-logo {
@@ -646,10 +751,11 @@
 <body>
   <header>
     <div class="header-row">
-      <div class="brand">
-        <img class="brand-logo" src="https://yt3.googleusercontent.com/I3N5Y6tDyjAjT6chlnuhW_rrx4VXqR2ynNMwFV7yZVfVrM8mh6sW2JO4s8xUf07frSNo8WTQBqQ=s900-c-k-c0x00ffffff-no-rj" alt="WOS Entertainment" />
-        <span class="brand-text">WOS Entertainment</span>
-      </div>
+      <button id="btn-channel-switch" class="brand" type="button" aria-label="Switch YouTube Channel">
+        <img id="header-logo" class="brand-logo" src="https://yt3.googleusercontent.com/I3N5Y6tDyjAjT6chlnuhW_rrx4VXqR2ynNMwFV7yZVfVrM8mh6sW2JO4s8xUf07frSNo8WTQBqQ=s900-c-k-c0x00ffffff-no-rj" alt="WOS" />
+        <span id="header-title" class="brand-text">WOS Entertainment</span>
+        <span class="brand-caret">▾</span>
+      </button>
       <div class="row">
         <button id="btn-sync" class="small" type="button" title="Sync now">Sync</button>
         <button id="btn-settings" class="status-pill" type="button">
@@ -660,16 +766,45 @@
     </div>
   </header>
 
+  <!-- Channel Switcher Sidebar (YouTube-style) -->
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="channel-drawer" class="drawer" aria-label="Switch WOS Channel" hidden>
+    <div class="drawer-head">
+      <div class="sec-title" style="font-size: 1.02rem;">Switch Channel</div>
+      <button id="btn-close-drawer" class="small" type="button">Close</button>
+    </div>
+    <button class="ch-option" type="button" data-channel="en" aria-current="true">
+      <img class="ch-avatar" src="https://yt3.googleusercontent.com/I3N5Y6tDyjAjT6chlnuhW_rrx4VXqR2ynNMwFV7yZVfVrM8mh6sW2JO4s8xUf07frSNo8WTQBqQ=s900-c-k-c0x00ffffff-no-rj" alt="WOS Entertainment" />
+      <div class="ch-meta">
+        <div class="ch-name">WOS Entertainment</div>
+        <div class="ch-sub">English • Shorts Autopilot (6:20 PM IST)</div>
+      </div>
+    </button>
+    <button class="ch-option" type="button" data-channel="hi" aria-current="false">
+      <img id="hindi-drawer-avatar" class="ch-avatar" src="https://yt3.googleusercontent.com/I3N5Y6tDyjAjT6chlnuhW_rrx4VXqR2ynNMwFV7yZVfVrM8mh6sW2JO4s8xUf07frSNo8WTQBqQ=s900-c-k-c0x00ffffff-no-rj" alt="WOS Entertainment Hindi" />
+      <div class="ch-meta">
+        <div class="ch-name">WOS Entertainment Hindi</div>
+        <div class="ch-sub">India Only • Scheduled Videos &amp; Shorts</div>
+      </div>
+    </button>
+  </aside>
+
   <main>
-    <!-- TAB 1: TODAY'S QUEUE -->
+    <!-- TAB 1: QUEUE -->
     <section id="panel-queue" class="panel" role="tabpanel" aria-labelledby="tab-queue">
       <div id="lock-banner" class="banner" hidden>
         <div class="banner-title" id="lock-banner-title">Topic Locked for Today's 6:20 PM IST Upload</div>
         <div class="muted" id="lock-banner-sub"></div>
       </div>
 
-      <div class="card">
-        <h2 class="card-title">Add Custom Topic for Today</h2>
+      <!-- English Add Custom Topic -->
+      <div id="en-add-card" class="card">
+        <div class="sec-head">
+          <div>
+            <div class="sec-eyebrow">Quick Add</div>
+            <h2 class="sec-title">Add Custom Topic</h2>
+          </div>
+        </div>
         <form id="custom-topic-form" class="list">
           <div class="row">
             <div class="grow">
@@ -690,23 +825,52 @@
         </form>
       </div>
 
+      <!-- Hindi Add Scheduled Video/Short -->
+      <div id="hi-add-card" class="card" hidden>
+        <div class="sec-head pink">
+          <div>
+            <div class="sec-eyebrow">India Release Planner</div>
+            <h2 class="sec-title">Schedule Hindi Video or Short</h2>
+          </div>
+        </div>
+        <form id="hi-schedule-form" class="list">
+          <input id="hi-title-input" type="text" maxlength="120" required placeholder="e.g. Black Clover Season 2 Episode 1 Hindi Breakdown" />
+          <div class="row">
+            <select id="hi-kind-select" style="width: 120px;" aria-label="Format">
+              <option value="video">Video</option>
+              <option value="short">Short</option>
+            </select>
+            <div class="grow">
+              <input id="hi-time-input" type="datetime-local" required aria-label="Release date and time" />
+            </div>
+          </div>
+          <button class="primary" type="submit" style="width: 100%;">+ Add to Release Schedule</button>
+        </form>
+      </div>
+
       <div class="card">
-        <div class="card-title">
-          <span>Today's Topic Queue</span>
+        <div class="sec-head green">
+          <div>
+            <div class="sec-eyebrow" id="queue-eyebrow">Up Next</div>
+            <h2 class="sec-title" id="queue-heading">Today's Topic Queue</h2>
+          </div>
           <button id="btn-clear-queue" class="small danger" type="button">Clear All</button>
         </div>
-        <p class="muted">
+        <p class="muted" id="queue-subcopy">
           3 hours before upload (~3:15 PM IST), WOS auto-locks <strong>#1</strong> if empty. Remove or reorder anytime before 6:20 PM IST to override.
         </p>
         <div id="queue-list" class="list"></div>
       </div>
     </section>
 
-    <!-- TAB 2: ALL TOPICS -->
+    <!-- TAB 2: TOPICS -->
     <section id="panel-topics" class="panel" role="tabpanel" aria-labelledby="tab-topics" hidden>
       <div class="card">
-        <div class="card-title">
-          <span>Explore Topics &amp; News</span>
+        <div class="sec-head cyan">
+          <div>
+            <div class="sec-eyebrow" id="topics-eyebrow">Discover</div>
+            <h2 class="sec-title">Explore Topics &amp; News</h2>
+          </div>
           <button id="btn-refresh-feed" class="small primary" type="button">Refresh</button>
         </div>
 
@@ -724,8 +888,13 @@
 
     <!-- TAB 3: CONTROLS -->
     <section id="panel-controls" class="panel" role="tabpanel" aria-labelledby="tab-controls" hidden>
-      <div class="card">
-        <h2 class="card-title">Autopilot Controls</h2>
+      <div id="en-controls-card" class="card">
+        <div class="sec-head">
+          <div>
+            <div class="sec-eyebrow">Automation</div>
+            <h2 class="sec-title">Autopilot Controls</h2>
+          </div>
+        </div>
         <div class="row" style="justify-content: space-between;">
           <div>
             <div class="item-title">Pause Daily Uploads</div>
@@ -751,17 +920,42 @@
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-title">
-          <span>Recent Uploads</span>
-          <button id="btn-refresh-views" class="small primary" type="button">Refresh Live Views</button>
+      <div id="hi-controls-card" class="card" hidden>
+        <div class="sec-head pink">
+          <div>
+            <div class="sec-eyebrow">India Channel</div>
+            <h2 class="sec-title">WOS Hindi Overview</h2>
+          </div>
         </div>
-        <p class="muted" id="views-meta">Tap any Short to inspect live YouTube views, likes &amp; comments.</p>
-        <div id="recent-list" class="list"></div>
+        <p class="muted">
+          Manual upload mode for <strong>India-only audience</strong> (both long-form Videos &amp; Shorts). Automated generation is disabled on this channel.
+        </p>
       </div>
 
       <div class="card">
-        <h2 class="card-title">3h-Prior Phone Notifications</h2>
+        <div class="sec-head green">
+          <div>
+            <div class="sec-eyebrow">Channel Performance</div>
+            <h2 class="sec-title">Recent Uploads</h2>
+          </div>
+          <button id="btn-refresh-views" class="small primary" type="button">Refresh Live Views</button>
+        </div>
+        <div id="hi-upload-filter" class="subtabs" role="group" aria-label="Filter Hindi uploads" hidden>
+          <button class="tab-btn hi-type-btn" type="button" data-kind="all" aria-pressed="true">All</button>
+          <button class="tab-btn hi-type-btn" type="button" data-kind="video" aria-pressed="false">Videos</button>
+          <button class="tab-btn hi-type-btn" type="button" data-kind="short" aria-pressed="false">Shorts</button>
+        </div>
+        <p class="muted" id="views-meta">Tap any upload to inspect live YouTube views, likes &amp; comments.</p>
+        <div id="recent-list" class="list"></div>
+      </div>
+
+      <div id="en-notif-card" class="card">
+        <div class="sec-head cyan">
+          <div>
+            <div class="sec-eyebrow">Alerts</div>
+            <h2 class="sec-title">3h-Prior Phone Notifications</h2>
+          </div>
+        </div>
         <p class="muted">
           To get a push alert on both phones at <strong>3:15 PM IST</strong> when a topic locks: install the free <strong>ntfy</strong> app on Android/iOS, subscribe to your secret topic name, and add it as <code>NTFY_TOPIC</code> in GitHub Repo Secrets.
         </p>
@@ -920,6 +1114,8 @@
       const GEM_POS_STORAGE = "wos_gemini_fab_pos_v1";
       const TAB_STORAGE_KEY = "wos_active_tab_v1";
       const SUBTAB_STORAGE_KEY = "wos_topics_view_v1";
+      const CHANNEL_STORAGE_KEY = "wos_active_channel_v1";
+      const DEFAULT_AVATAR = "https://yt3.googleusercontent.com/I3N5Y6tDyjAjT6chlnuhW_rrx4VXqR2ynNMwFV7yZVfVrM8mh6sW2JO4s8xUf07frSNo8WTQBqQ=s900-c-k-c0x00ffffff-no-rj";
       const DEFAULT_CFG = {
         repo: "DhruvSuvarna-Dev/anime-shorts-autopilot",
         branch: "main",
@@ -939,7 +1135,9 @@
       let cfg = loadConfig();
       let stateData = null;
       let stateSha = null;
-      let feedData = { generated_at: null, news_items: [], anime_events: [], recent_uploads: [], live_views: {} };
+      let feedData = { generated_at: null, news_items: [], anime_events: [], recent_uploads: [], live_views: {}, hindi: {} };
+      let activeChannel = localStorage.getItem(CHANNEL_STORAGE_KEY) === "hi" ? "hi" : "en";
+      let hiUploadFilter = "all"; // "all" | "video" | "short"
       let topicsViewMode = localStorage.getItem(SUBTAB_STORAGE_KEY) === "news" ? "news" : "anime"; // "anime" | "news"
       let activeFilter = "All";
       let searchText = "";
@@ -1118,9 +1316,32 @@
         return `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       }
 
-      async function addTopicToQueue(topic, franchise) {
+      function getChannelFeed() {
+        if (activeChannel === "hi") {
+          return (feedData && feedData.hindi) ? feedData.hindi : {};
+        }
+        return feedData || {};
+      }
+
+      async function addTopicToQueue(topic, franchise, kind = "short", publishAt = "") {
         const cleanTopic = String(topic || "").trim();
         if (!cleanTopic) return;
+        if (activeChannel === "hi") {
+          const ok = await saveStateToGitHub((st) => {
+            if (!Array.isArray(st.hindi_schedule)) st.hindi_schedule = [];
+            const defaultRelease = publishAt || new Date(Date.now() + 24 * 3600 * 1000).toISOString();
+            st.hindi_schedule.push({
+              id: makeId(),
+              title: cleanTopic,
+              franchise: franchise || "",
+              kind: kind === "video" ? "video" : "short",
+              publish_at: defaultRelease,
+              added_at: new Date().toISOString()
+            });
+          }, "chore(hindi): add scheduled release via WOS mobile");
+          if (ok) showToast("Added to Hindi Release Schedule");
+          return;
+        }
         const ok = await saveStateToGitHub((st) => {
           if (!Array.isArray(st.daily_topic_queue)) st.daily_topic_queue = [];
           const exists = st.daily_topic_queue.some(
@@ -1137,6 +1358,13 @@
           }
         }, "chore(topics): queue topic via WOS mobile");
         if (ok) showToast("Added to Today's Queue");
+      }
+
+      async function removeHindiScheduleItem(id) {
+        const ok = await saveStateToGitHub((st) => {
+          st.hindi_schedule = (st.hindi_schedule || []).filter((x) => x.id !== id);
+        }, "chore(hindi): remove scheduled item via WOS mobile");
+        if (ok) showToast("Removed from Hindi schedule");
       }
 
       async function removeQueueItem(index) {
@@ -1168,9 +1396,110 @@
         });
       }
 
+      function renderChannelChrome() {
+        const isHi = activeChannel === "hi";
+        const hiInfo = (feedData.hindi && feedData.hindi.channel) || {};
+        const hiAvatar = hiInfo.avatar || DEFAULT_AVATAR;
+        $("hindi-drawer-avatar").src = hiAvatar;
+        $("header-title").textContent = isHi ? "WOS Entertainment Hindi" : "WOS Entertainment";
+        $("header-logo").src = isHi ? hiAvatar : DEFAULT_AVATAR;
+
+        document.querySelectorAll(".ch-option").forEach((btn) => {
+          btn.setAttribute("aria-current", String(btn.dataset.channel === activeChannel));
+        });
+
+        $("en-add-card").hidden = isHi;
+        $("hi-add-card").hidden = !isHi;
+        $("en-controls-card").hidden = isHi;
+        $("hi-controls-card").hidden = !isHi;
+        $("en-notif-card").hidden = isHi;
+        $("hi-upload-filter").hidden = !isHi;
+
+        $("queue-eyebrow").textContent = isHi ? "India Release Queue" : "Up Next";
+        $("queue-heading").textContent = isHi ? "Upcoming Scheduled Releases" : "Today's Topic Queue";
+        $("queue-subcopy").textContent = isHi
+          ? "Upcoming scheduled Videos & Shorts for WOS Entertainment Hindi with IST release times."
+          : "3 hours before upload (~3:15 PM IST), WOS auto-locks #1 if empty. Remove or reorder anytime before 6:20 PM IST.";
+        $("topics-eyebrow").textContent = isHi ? "India Audience" : "Discover";
+      }
+
       function renderQueue() {
+        renderChannelChrome();
         const list = $("queue-list");
         list.textContent = "";
+
+        if (activeChannel === "hi") {
+          $("lock-banner").hidden = true;
+          const ytScheduled = (feedData.hindi && Array.isArray(feedData.hindi.scheduled_upcoming))
+            ? feedData.hindi.scheduled_upcoming
+            : [];
+          const manualScheduled = (stateData && Array.isArray(stateData.hindi_schedule))
+            ? stateData.hindi_schedule
+            : [];
+          const combined = [
+            ...ytScheduled.map((x) => ({ ...x, source: "youtube" })),
+            ...manualScheduled.map((x) => ({ ...x, source: "manual" }))
+          ].sort((a, b) => String(a.publish_at || "").localeCompare(String(b.publish_at || "")));
+
+          $("queue-count").textContent = String(combined.length);
+
+          if (combined.length === 0) {
+            const p = document.createElement("p");
+            p.className = "muted";
+            p.textContent = "No upcoming scheduled Hindi Videos or Shorts yet. Add one above or schedule on YouTube Studio.";
+            list.appendChild(p);
+            return;
+          }
+
+          combined.forEach((item) => {
+            const card = document.createElement("div");
+            card.className = "item";
+
+            const top = document.createElement("div");
+            top.className = "item-top";
+
+            const title = document.createElement("div");
+            title.className = "item-title";
+            title.textContent = item.title;
+            top.appendChild(title);
+
+            if (item.source === "manual") {
+              const delBtn = document.createElement("button");
+              delBtn.className = "small danger";
+              delBtn.type = "button";
+              delBtn.textContent = "Remove";
+              delBtn.addEventListener("click", () => removeHindiScheduleItem(item.id).catch((e) => showToast(e.message)));
+              top.appendChild(delBtn);
+            }
+            card.appendChild(top);
+
+            const tags = document.createElement("div");
+            tags.className = "tags";
+
+            const kindTag = document.createElement("span");
+            kindTag.className = item.kind === "video" ? "tag lock" : "tag next";
+            kindTag.textContent = item.kind === "video" ? "VIDEO" : "SHORT";
+            tags.appendChild(kindTag);
+
+            const timeTag = document.createElement("span");
+            timeTag.className = "tag";
+            const dt = item.publish_at ? new Date(item.publish_at) : null;
+            timeTag.textContent = dt && !isNaN(dt)
+              ? `Releases ${dt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })} IST`
+              : "Release time TBD";
+            tags.appendChild(timeTag);
+
+            const srcTag = document.createElement("span");
+            srcTag.className = "tag src";
+            srcTag.textContent = item.source === "youtube" ? "YouTube Scheduled" : "Planned";
+            tags.appendChild(srcTag);
+
+            card.appendChild(tags);
+            list.appendChild(card);
+          });
+          return;
+        }
+
         const queue = (stateData && Array.isArray(stateData.daily_topic_queue)) ? stateData.daily_topic_queue : [];
         $("queue-count").textContent = String(queue.length);
 
@@ -1343,8 +1672,9 @@
         const list = $("topics-list");
         list.textContent = "";
 
-        const allEvents = Array.isArray(feedData.anime_events) ? feedData.anime_events : [];
-        const allNews = Array.isArray(feedData.news_items) ? feedData.news_items : [];
+        const chFeed = getChannelFeed();
+        const allEvents = Array.isArray(chFeed.anime_events) ? chFeed.anime_events : [];
+        const allNews = Array.isArray(chFeed.news_items) ? chFeed.news_items : [];
 
         const meta = $("feed-meta");
         if (feedData.generated_at) {
@@ -1575,27 +1905,36 @@
         const recent = $("recent-list");
         recent.textContent = "";
 
-        // Prefer live channel uploads from YouTube API, fall back to state.json uploaded_shorts
-        const liveUploads = Array.isArray(feedData.recent_uploads) && feedData.recent_uploads.length > 0
-          ? feedData.recent_uploads
-          : ((stateData && Array.isArray(stateData.uploaded_shorts))
+        const chFeed = getChannelFeed();
+        const rawUploads = Array.isArray(chFeed.recent_uploads) && chFeed.recent_uploads.length > 0
+          ? chFeed.recent_uploads
+          : (activeChannel === "en" && stateData && Array.isArray(stateData.uploaded_shorts)
             ? stateData.uploaded_shorts.slice(-10).reverse()
             : []);
 
-        if (liveUploads.length > 0 && liveUploads[0].updated_at) {
-          $("views-meta").textContent = `Live from YouTube • Synced ${new Date(liveUploads[0].updated_at).toLocaleString()}`;
+        const liveUploads = activeChannel === "hi" && hiUploadFilter !== "all"
+          ? rawUploads.filter((u) => (u.kind || "short") === hiUploadFilter)
+          : rawUploads;
+
+        if (rawUploads.length > 0 && rawUploads[0].updated_at) {
+          $("views-meta").textContent = `Live from YouTube • Synced ${new Date(rawUploads[0].updated_at).toLocaleString()}`;
+        } else if (activeChannel === "hi") {
+          $("views-meta").textContent = "Add YOUTUBE_HINDI_REFRESH_TOKEN to GitHub Secrets to sync live Hindi Videos & Shorts.";
         }
 
         if (liveUploads.length === 0) {
           const p = document.createElement("p");
           p.className = "muted";
-          p.textContent = "No recent uploads loaded yet. Tap 'Refresh Live Views'.";
+          p.textContent = activeChannel === "hi"
+            ? "No matching Hindi uploads found yet."
+            : "No recent uploads loaded yet. Tap 'Refresh Live Views'.";
           recent.appendChild(p);
           return;
         }
 
         liveUploads.forEach((u) => {
-          const live = (feedData.live_views && u.video_id) ? feedData.live_views[u.video_id] : null;
+          const liveMap = chFeed.live_views || {};
+          const live = (liveMap && u.video_id) ? liveMap[u.video_id] : null;
           const cached = u.metrics || u.vel_3h_metrics || {};
           const viewCount = u.views ?? (live ? live.views : cached.views);
 
@@ -1607,7 +1946,7 @@
           const thumb = document.createElement("img");
           thumb.className = "upload-thumb";
           thumb.src = u.thumbnail || (u.video_id ? `https://i.ytimg.com/vi/${encodeURIComponent(u.video_id)}/mqdefault.jpg` : "");
-          thumb.alt = u.title || "Short thumbnail";
+          thumb.alt = u.title || "Upload thumbnail";
           thumb.loading = "lazy";
           row.appendChild(thumb);
 
@@ -1617,7 +1956,7 @@
 
           const title = document.createElement("div");
           title.className = "item-title";
-          title.textContent = u.title || u.topic_slug || u.video_id || "Short";
+          title.textContent = u.title || u.topic_slug || u.video_id || "Upload";
           info.appendChild(title);
 
           const bottom = document.createElement("div");
@@ -1629,10 +1968,20 @@
           sub.textContent = u.uploaded_at ? new Date(u.uploaded_at).toLocaleDateString() : "";
           bottom.appendChild(sub);
 
+          const rightTags = document.createElement("div");
+          rightTags.className = "row";
+          if (activeChannel === "hi") {
+            const kTag = document.createElement("span");
+            kTag.className = u.kind === "video" ? "tag lock" : "tag";
+            kTag.textContent = u.kind === "video" ? "VIDEO" : "SHORT";
+            rightTags.appendChild(kTag);
+          }
+
           const badge = document.createElement("span");
           badge.className = "tag next";
           badge.textContent = typeof viewCount === "number" ? `${viewCount.toLocaleString()} views` : "Stats →";
-          bottom.appendChild(badge);
+          rightTags.appendChild(badge);
+          bottom.appendChild(rightTags);
 
           info.appendChild(bottom);
           row.appendChild(info);
@@ -1653,6 +2002,50 @@
         $("cfg-token").value = cfg.token;
         $("settings-dialog").showModal();
       }
+
+      // Channel Switcher Drawer
+      function openDrawer() {
+        $("drawer-backdrop").hidden = false;
+        $("channel-drawer").hidden = false;
+      }
+      function closeDrawer() {
+        $("drawer-backdrop").hidden = true;
+        $("channel-drawer").hidden = true;
+      }
+      $("btn-channel-switch").addEventListener("click", openDrawer);
+      $("btn-close-drawer").addEventListener("click", closeDrawer);
+      $("drawer-backdrop").addEventListener("click", closeDrawer);
+      document.querySelectorAll(".ch-option").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeChannel = btn.dataset.channel === "hi" ? "hi" : "en";
+          localStorage.setItem(CHANNEL_STORAGE_KEY, activeChannel);
+          closeDrawer();
+          renderAll();
+          showToast(`Switched to ${activeChannel === "hi" ? "WOS Entertainment Hindi" : "WOS Entertainment"}`);
+        });
+      });
+
+      // Hindi Schedule Form & Upload Filter
+      $("hi-schedule-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const title = $("hi-title-input").value.trim();
+        const kind = $("hi-kind-select").value;
+        const dtVal = $("hi-time-input").value;
+        if (!title || !dtVal) return;
+        const iso = new Date(dtVal).toISOString();
+        await addTopicToQueue(title, "", kind, iso).catch((err) => showToast(err.message));
+        $("hi-title-input").value = "";
+      });
+
+      document.querySelectorAll(".hi-type-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          hiUploadFilter = btn.dataset.kind || "all";
+          document.querySelectorAll(".hi-type-btn").forEach((b) =>
+            b.setAttribute("aria-pressed", String(b === btn))
+          );
+          renderControls();
+        });
+      });
 
       // Bottom Tabs (persists across page refreshes)
       const tabs = [
@@ -1735,10 +2128,14 @@
       });
 
       $("btn-clear-queue").addEventListener("click", async () => {
-        if (!confirm("Clear all queued topics for today?")) return;
+        const msg = activeChannel === "hi"
+          ? "Clear all manually planned Hindi releases?"
+          : "Clear all queued topics for today?";
+        if (!confirm(msg)) return;
         const ok = await saveStateToGitHub((st) => {
-          st.daily_topic_queue = [];
-        }, "chore(topics): clear daily queue via WOS mobile").catch((e) => showToast(e.message));
+          if (activeChannel === "hi") st.hindi_schedule = [];
+          else st.daily_topic_queue = [];
+        }, "chore(topics): clear queue via WOS mobile").catch((e) => showToast(e.message));
         if (ok) showToast("Queue cleared");
       });
 
@@ -1921,7 +2318,12 @@
             ? "scroll-stopping opening hooks + debate captions"
             : "crazy, debate-worthy YouTube Short topic ideas (<= 75 chars each)";
 
-          const prompt = `You are the viral YouTube Shorts strategist for WOS Entertainment.
+          const audienceNote = activeChannel === "hi"
+            ? "Target audience: WOS Entertainment Hindi (Indian anime audience — Hinglish/India-relatable hooks, Videos & Shorts)."
+            : "Target audience: WOS Entertainment (English viral YouTube Shorts).";
+
+          const prompt = `You are the viral YouTube strategist for ${activeChannel === "hi" ? "WOS Entertainment Hindi" : "WOS Entertainment"}.
+${audienceNote}
 User request: "${query}".
 Generate 7 ${modePrompt} for this anime/arc/character.
 Make them hyper-specific (name characters, abilities, matchups, latest episode/manga twists — NO generic filler).
