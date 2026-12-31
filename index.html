@@ -808,7 +808,7 @@
 
       <form id="gem-key-form" class="row" hidden>
         <div class="grow">
-          <input id="gem-key-input" type="password" autocomplete="off" placeholder="Paste Gemini API Key (AIza...)" />
+          <input id="gem-key-input" type="password" autocomplete="off" placeholder="Paste Gemini API Key (AIza... or AQ....)" />
         </div>
         <button class="small primary" type="submit">Save Key</button>
       </form>
@@ -1011,6 +1011,17 @@
           await fetchTopicsFeed();
           if (cfg.token) {
             await fetchStateFromGitHub();
+            try {
+              const appCfgFile = await ghRequest(
+                `/repos/${cfg.repo}/contents/app_config.json?ref=${encodeURIComponent(cfg.branch)}&_t=${Date.now()}`
+              );
+              const appCfg = JSON.parse(decodeBase64Utf8(appCfgFile.content));
+              if (appCfg && appCfg.gemini_api_key) {
+                localStorage.setItem(GEM_KEY_STORAGE, String(appCfg.gemini_api_key).trim());
+              }
+            } catch {
+              // Optional private app_config.json
+            }
             setConnStatus("ok", "Synced");
             checkLockedBrowserNotification();
           } else {
@@ -1838,7 +1849,7 @@ Return ONLY valid JSON matching: {"franchise": "<detected anime name>", "ideas":
 
           try {
             const res = await fetch(
-              `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+              `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
               {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
