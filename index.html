@@ -34,6 +34,7 @@
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
     body {
       margin: 0;
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -797,34 +798,6 @@
         <div class="muted" id="lock-banner-sub"></div>
       </div>
 
-      <!-- English Add Custom Topic -->
-      <div id="en-add-card" class="card">
-        <div class="sec-head">
-          <div>
-            <div class="sec-eyebrow">Quick Add</div>
-            <h2 class="sec-title">Add Custom Topic</h2>
-          </div>
-        </div>
-        <form id="custom-topic-form" class="list">
-          <div class="row">
-            <div class="grow">
-              <input id="custom-topic-input" type="text" maxlength="120" required
-                placeholder="e.g. Sukuna vs Mahoraga: Why Shibuya broke power scaling" />
-            </div>
-            <select id="custom-franchise" style="width: auto; min-width: 150px;" aria-label="Franchise">
-              <option value="Jujutsu Kaisen">Jujutsu Kaisen</option>
-              <option value="Solo Leveling">Solo Leveling</option>
-              <option value="One Piece">One Piece</option>
-              <option value="Black Clover">Black Clover</option>
-              <option value="">Auto / Other</option>
-            </select>
-          </div>
-          <div class="row">
-            <button class="primary" type="submit" style="width: 100%;">+ Add to Today's Queue</button>
-          </div>
-        </form>
-      </div>
-
       <!-- Hindi Add Scheduled Video/Short -->
       <div id="hi-add-card" class="card" hidden>
         <div class="sec-head pink">
@@ -888,6 +861,18 @@
 
     <!-- TAB 3: CONTROLS -->
     <section id="panel-controls" class="panel" role="tabpanel" aria-labelledby="tab-controls" hidden>
+      <div id="en-overview-card" class="card">
+        <div class="sec-head cyan">
+          <div>
+            <div class="sec-eyebrow">Global Channel</div>
+            <h2 class="sec-title">WOS Entertainment Overview</h2>
+          </div>
+        </div>
+        <p class="muted">
+          Automated daily Shorts channel targeting the <strong>Global anime audience</strong> (uploads at 6:20 PM IST with 3h-prior topic lock).
+        </p>
+      </div>
+
       <div id="en-controls-card" class="card">
         <div class="sec-head">
           <div>
@@ -1408,7 +1393,7 @@
           btn.setAttribute("aria-current", String(btn.dataset.channel === activeChannel));
         });
 
-        $("en-add-card").hidden = isHi;
+        $("en-overview-card").hidden = isHi;
         $("hi-add-card").hidden = !isHi;
         $("en-controls-card").hidden = isHi;
         $("hi-controls-card").hidden = !isHi;
@@ -1453,7 +1438,20 @@
 
           combined.forEach((item) => {
             const card = document.createElement("div");
-            card.className = "item";
+            card.className = "upload-row";
+
+            const thumb = document.createElement("img");
+            thumb.className = "upload-thumb";
+            thumb.src = item.thumbnail
+              || (item.video_id ? `https://i.ytimg.com/vi/${encodeURIComponent(item.video_id)}/mqdefault.jpg` : "")
+              || ((feedData.hindi && feedData.hindi.channel && feedData.hindi.channel.avatar) || DEFAULT_AVATAR);
+            thumb.alt = item.title || "Scheduled thumbnail";
+            thumb.loading = "lazy";
+            card.appendChild(thumb);
+
+            const body = document.createElement("div");
+            body.className = "list";
+            body.style.gap = "6px";
 
             const top = document.createElement("div");
             top.className = "item-top";
@@ -1471,7 +1469,7 @@
               delBtn.addEventListener("click", () => removeHindiScheduleItem(item.id).catch((e) => showToast(e.message)));
               top.appendChild(delBtn);
             }
-            card.appendChild(top);
+            body.appendChild(top);
 
             const tags = document.createElement("div");
             tags.className = "tags";
@@ -1494,7 +1492,8 @@
             srcTag.textContent = item.source === "youtube" ? "YouTube Scheduled" : "Planned";
             tags.appendChild(srcTag);
 
-            card.appendChild(tags);
+            body.appendChild(tags);
+            card.appendChild(body);
             list.appendChild(card);
           });
           return;
@@ -2118,15 +2117,6 @@
 
       $("btn-sync").addEventListener("click", () => syncAll());
 
-      $("custom-topic-form").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const input = $("custom-topic-input");
-        const val = input.value.trim();
-        if (!val) return;
-        await addTopicToQueue(val, $("custom-franchise").value).catch((err) => showToast(err.message));
-        input.value = "";
-      });
-
       $("btn-clear-queue").addEventListener("click", async () => {
         const msg = activeChannel === "hi"
           ? "Clear all manually planned Hindi releases?"
@@ -2319,8 +2309,8 @@
             : "crazy, debate-worthy YouTube Short topic ideas (<= 75 chars each)";
 
           const audienceNote = activeChannel === "hi"
-            ? "Target audience: WOS Entertainment Hindi (Indian anime audience — Hinglish/India-relatable hooks, Videos & Shorts)."
-            : "Target audience: WOS Entertainment (English viral YouTube Shorts).";
+            ? "Target audience: WOS Entertainment Hindi (India-only anime audience — Hinglish/India-relatable hooks, Videos & Shorts)."
+            : "Target audience: WOS Entertainment (Global anime audience — English viral YouTube Shorts).";
 
           const prompt = `You are the viral YouTube strategist for ${activeChannel === "hi" ? "WOS Entertainment Hindi" : "WOS Entertainment"}.
 ${audienceNote}
