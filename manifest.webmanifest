@@ -9,10 +9,16 @@
   "theme_color": "#0b0d14",
   "icons": [
     {
+      "src": "https://yt3.googleusercontent.com/I3N5Y6tDyjAjT6chlnuhW_rrx4VXqR2ynNMwFV7yZVfVrM8mh6sW2JO4s8xUf07frSNo8WTQBqQ=s900-c-k-c0x00ffffff-no-rj",
+      "sizes": "900x900",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
       "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "maskable"
     }
   ]
 }

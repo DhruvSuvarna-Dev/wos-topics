@@ -9,19 +9,22 @@
   <meta name="apple-mobile-web-app-title" content="WOS" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>WOS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="icon" href="https://yt3.googleusercontent.com/I3N5Y6tDyjAjT6chlnuhW_rrx4VXqR2ynNMwFV7yZVfVrM8mh6sW2JO4s8xUf07frSNo8WTQBqQ=s900-c-k-c0x00ffffff-no-rj" />
+  <link rel="apple-touch-icon" href="https://yt3.googleusercontent.com/I3N5Y6tDyjAjT6chlnuhW_rrx4VXqR2ynNMwFV7yZVfVrM8mh6sW2JO4s8xUf07frSNo8WTQBqQ=s900-c-k-c0x00ffffff-no-rj" />
   <style>
     :root {
       color-scheme: dark;
-      --bg: #090b12;
-      --surface: #121624;
-      --surface-2: #192033;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(167, 139, 250, 0.35);
-      --text: #f5f7ff;
-      --muted: #93a0be;
+      --bg: #05070d;
+      --surface: #101524;
+      --surface-2: #182036;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(167, 139, 250, 0.5);
+      --text: #ffffff;
+      --muted: #a6b3cf;
       --accent: #8b5cf6;
       --accent-2: #ec4899;
       --ok: #22c55e;
@@ -33,15 +36,20 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(circle at 15% -10%, rgba(139, 92, 246, 0.18), transparent 42%),
-        radial-gradient(circle at 85% 0%, rgba(236, 72, 153, 0.12), transparent 36%),
+        radial-gradient(circle at 15% -10%, rgba(139, 92, 246, 0.22), transparent 44%),
+        radial-gradient(circle at 88% 2%, rgba(236, 72, 153, 0.15), transparent 38%),
         var(--bg);
       color: var(--text);
-      line-height: 1.45;
-      padding-bottom: calc(86px + env(safe-area-inset-bottom));
+      line-height: 1.48;
+      padding-bottom: calc(88px + env(safe-area-inset-bottom));
       min-height: 100dvh;
+    }
+
+    h1, h2, .card-title, .brand-text, .countdown-time, .gem-name {
+      font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+      letter-spacing: -0.02em;
     }
 
     header {
@@ -69,21 +77,24 @@
       align-items: center;
       gap: 10px;
       font-weight: 800;
-      font-size: 1.06rem;
-      letter-spacing: -0.02em;
+      font-size: 1.12rem;
     }
 
-    .brand-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      display: grid;
-      place-items: center;
-      font-size: 0.76rem;
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(167, 139, 250, 0.7);
+      box-shadow: 0 0 16px rgba(139, 92, 246, 0.45);
+      background: var(--surface-2);
+    }
+
+    .brand-text {
+      background: linear-gradient(90deg, #ffffff 25%, #d8b4fe 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
       font-weight: 900;
-      color: #fff;
-      box-shadow: 0 4px 16px rgba(139, 92, 246, 0.35);
     }
 
     .status-pill {
@@ -227,8 +238,9 @@
 
     .card-title {
       margin: 0;
-      font-size: 1rem;
-      font-weight: 750;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #ffffff;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -635,8 +647,8 @@
   <header>
     <div class="header-row">
       <div class="brand">
-        <div class="brand-badge">WOS</div>
-        <span>WOS Entertainment</span>
+        <img class="brand-logo" src="https://yt3.googleusercontent.com/I3N5Y6tDyjAjT6chlnuhW_rrx4VXqR2ynNMwFV7yZVfVrM8mh6sW2JO4s8xUf07frSNo8WTQBqQ=s900-c-k-c0x00ffffff-no-rj" alt="WOS Entertainment" />
+        <span class="brand-text">WOS Entertainment</span>
       </div>
       <div class="row">
         <button id="btn-sync" class="small" type="button" title="Sync now">Sync</button>
@@ -906,6 +918,8 @@
       const NOTIF_SEEN_KEY = "wos_last_seen_lock_v1";
       const GEM_KEY_STORAGE = "wos_gemini_api_key_v1";
       const GEM_POS_STORAGE = "wos_gemini_fab_pos_v1";
+      const TAB_STORAGE_KEY = "wos_active_tab_v1";
+      const SUBTAB_STORAGE_KEY = "wos_topics_view_v1";
       const DEFAULT_CFG = {
         repo: "DhruvSuvarna-Dev/anime-shorts-autopilot",
         branch: "main",
@@ -926,7 +940,7 @@
       let stateData = null;
       let stateSha = null;
       let feedData = { generated_at: null, news_items: [], anime_events: [], recent_uploads: [], live_views: {} };
-      let topicsViewMode = "anime"; // "anime" | "news"
+      let topicsViewMode = localStorage.getItem(SUBTAB_STORAGE_KEY) === "news" ? "news" : "anime"; // "anime" | "news"
       let activeFilter = "All";
       let searchText = "";
       let toastTimer = null;
@@ -1640,34 +1654,43 @@
         $("settings-dialog").showModal();
       }
 
-      // Bottom Tabs
+      // Bottom Tabs (persists across page refreshes)
       const tabs = [
         ["tab-queue", "panel-queue"],
         ["tab-topics", "panel-topics"],
         ["tab-controls", "panel-controls"]
       ];
-      tabs.forEach(([tabId, panelId]) => {
-        $(tabId).addEventListener("click", () => {
-          tabs.forEach(([t, p]) => {
-            const active = t === tabId;
-            $(t).setAttribute("aria-selected", String(active));
-            $(p).hidden = !active;
-          });
-          window.scrollTo({ top: 0, behavior: "smooth" });
+      function activateTab(tabId, shouldScroll = false) {
+        tabs.forEach(([t, p]) => {
+          const active = t === tabId;
+          $(t).setAttribute("aria-selected", String(active));
+          $(p).hidden = !active;
         });
+        localStorage.setItem(TAB_STORAGE_KEY, tabId);
+        if (shouldScroll) window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      tabs.forEach(([tabId]) => {
+        $(tabId).addEventListener("click", () => activateTab(tabId, true));
       });
+      const savedTab = localStorage.getItem(TAB_STORAGE_KEY);
+      if (savedTab && tabs.some(([t]) => t === savedTab)) {
+        activateTab(savedTab, false);
+      }
 
-      // Subtabs (By Anime vs General News)
+      // Subtabs (By Anime vs General News, persists across refreshes)
+      function applyTopicsSubtab(mode) {
+        topicsViewMode = mode === "news" ? "news" : "anime";
+        localStorage.setItem(SUBTAB_STORAGE_KEY, topicsViewMode);
+        $("view-anime").setAttribute("aria-pressed", String(topicsViewMode === "anime"));
+        $("view-news").setAttribute("aria-pressed", String(topicsViewMode === "news"));
+      }
+      applyTopicsSubtab(topicsViewMode);
       $("view-anime").addEventListener("click", () => {
-        topicsViewMode = "anime";
-        $("view-anime").setAttribute("aria-pressed", "true");
-        $("view-news").setAttribute("aria-pressed", "false");
+        applyTopicsSubtab("anime");
         renderTopics();
       });
       $("view-news").addEventListener("click", () => {
-        topicsViewMode = "news";
-        $("view-anime").setAttribute("aria-pressed", "false");
-        $("view-news").setAttribute("aria-pressed", "true");
+        applyTopicsSubtab("news");
         renderTopics();
       });
 
