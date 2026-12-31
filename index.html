@@ -906,7 +906,7 @@
         <div class="countdown-box">
           <div>
             <div class="item-title" id="schedule-label">Today's Upload: 6:20 PM IST</div>
-            <div class="muted" id="lock-time-label">3h-Prior Topic Lock: 3:15 PM IST</div>
+            <div class="muted" id="lock-time-label">Topic Lock: 6:00 PM IST • Build: 6:05 PM IST</div>
           </div>
           <div class="countdown-time" id="countdown-timer">--:--:--</div>
         </div>
@@ -1174,6 +1174,15 @@
         $("conn-label").textContent = label;
       }
 
+      function isTopicHardLockedNow() {
+        if (activeChannel !== "en") return false;
+        if (stateData && stateData.upload_paused) return false;
+        const istMs = Date.now() + 5.5 * 3600 * 1000;
+        const ist = new Date(istMs);
+        const mins = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+        return mins >= 18 * 60 && mins < 18 * 60 + 20;
+      }
+
       function getIstDateStr(date = new Date()) {
         const istMs = date.getTime() + 5.5 * 3600 * 1000;
         return new Date(istMs).toISOString().slice(0, 10);
@@ -1324,6 +1333,12 @@
       }
 
       async function addTopicToQueue(topic, franchise, kind = "short", publishAt = "") {
+        if (activeChannel === "en") {
+          if (isTopicHardLockedNow()) {
+            showToast("Topic locked (6:00–6:20 PM IST). Only Pause Uploads can stop today's upload.");
+            return;
+          }
+        }
         const cleanTopic = String(topic || "").trim();
         if (!cleanTopic) return;
         if (activeChannel === "hi") {
@@ -1368,6 +1383,10 @@
       }
 
       async function removeQueueItem(index) {
+        if (isTopicHardLockedNow()) {
+          showToast("Topic locked (6:00–6:20 PM IST). Only Pause Uploads can stop today's upload.");
+          return;
+        }
         const ok = await saveStateToGitHub((st) => {
           if (Array.isArray(st.daily_topic_queue)) st.daily_topic_queue.splice(index, 1);
         }, "chore(topics): remove queued topic via WOS mobile");
@@ -1375,6 +1394,10 @@
       }
 
       async function moveQueueItemUp(index) {
+        if (isTopicHardLockedNow()) {
+          showToast("Topic locked (6:00–6:20 PM IST).");
+          return;
+        }
         if (index <= 0) return;
         const ok = await saveStateToGitHub((st) => {
           const q = st.daily_topic_queue || [];
@@ -1419,7 +1442,7 @@
         $("queue-heading").textContent = isHi ? "Upcoming Scheduled Releases" : "Today's Topic Queue";
         $("queue-subcopy").textContent = isHi
           ? "Upcoming scheduled Videos & Shorts for WOS Entertainment Hindi with IST release times."
-          : "3 hours before upload (~3:15 PM IST), WOS auto-locks #1 if empty. Remove or reorder anytime before 6:20 PM IST.";
+          : "Topics lock at 6:00 PM IST (build starts 6:05 PM IST). Only Pause Uploads in Controls can stop today's upload after 6:00 PM.";
         $("topics-eyebrow").textContent = isHi ? "India Audience" : "Discover";
       }
 
@@ -1518,12 +1541,19 @@
         $("queue-count").textContent = String(queue.length);
 
         const istToday = getIstDateStr();
+        const hardLocked = isTopicHardLockedNow();
+        $("btn-clear-queue").disabled = hardLocked;
         const lockBanner = $("lock-banner");
         const first = queue[0];
         const isLockedToday = Boolean(
           first && typeof first === "object" && first.locked_for_date === istToday
         );
-        if (isLockedToday) {
+        if (hardLocked) {
+          lockBanner.hidden = false;
+          $("lock-banner-title").textContent = "Topic Hard-Locked (6:00–6:20 PM IST)";
+          $("lock-banner-sub").textContent =
+            "Build starts at 6:05 PM IST. Queue edits are locked until 6:20 PM — only Pause Uploads in Controls can stop today's upload.";
+        } else if (isLockedToday) {
           lockBanner.hidden = false;
           $("lock-banner-title").textContent = first.auto_selected
             ? "Auto-Selected & Locked for Today's 6:20 PM IST Upload"
@@ -1569,11 +1599,13 @@
 
           const actions = document.createElement("div");
           actions.className = "row";
+          const hardLocked = isTopicHardLockedNow();
           if (idx > 0) {
             const upBtn = document.createElement("button");
             upBtn.className = "small";
             upBtn.type = "button";
             upBtn.textContent = "Up";
+            upBtn.disabled = hardLocked;
             upBtn.addEventListener("click", () => moveQueueItemUp(idx).catch((e) => showToast(e.message)));
             actions.appendChild(upBtn);
           }
@@ -1581,6 +1613,7 @@
           delBtn.className = "small danger";
           delBtn.type = "button";
           delBtn.textContent = "Remove";
+          delBtn.disabled = hardLocked;
           delBtn.addEventListener("click", () => removeQueueItem(idx).catch((e) => showToast(e.message)));
           actions.appendChild(delBtn);
 
