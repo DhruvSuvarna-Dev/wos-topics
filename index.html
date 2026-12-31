@@ -515,6 +515,54 @@
       font-size: 0.84rem;
       font-weight: 650;
     }
+
+    /* Draggable Circular Gemini Bot FAB */
+    .gem-fab {
+      position: fixed;
+      right: 16px;
+      bottom: calc(86px + env(safe-area-inset-bottom));
+      z-index: 45;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      padding: 0;
+      border: 1.5px solid rgba(196, 181, 253, 0.55);
+      background: radial-gradient(circle at 30% 25%, #60a5fa, #8b5cf6 52%, #ec4899);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 28px rgba(139, 92, 246, 0.48);
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+    }
+    .gem-fab:active { cursor: grabbing; }
+    .gem-fab svg { width: 26px; height: 26px; pointer-events: none; }
+
+    .chat-box {
+      display: grid;
+      gap: 10px;
+      max-height: 44dvh;
+      overflow-y: auto;
+      padding: 4px 2px;
+    }
+    .chat-msg {
+      padding: 10px 12px;
+      border-radius: 13px;
+      font-size: 0.88rem;
+      display: grid;
+      gap: 8px;
+    }
+    .chat-msg.user {
+      background: rgba(139, 92, 246, 0.22);
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      justify-self: end;
+      max-width: 85%;
+    }
+    .chat-msg.bot {
+      background: rgba(9, 11, 18, 0.85);
+      border: 1px solid var(--border);
+    }
   </style>
 </head>
 <body>
@@ -740,10 +788,58 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
+  <!-- Draggable Circular Gemini Bot Button -->
+  <button id="gem-fab" class="gem-fab" type="button" aria-label="Open Gemini Topic Bot" title="Drag to move • Tap for Gemini Topic Bot">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 2c.6 4.6 4.4 8.4 9 9-4.6.6-8.4 4.4-9 9-.6-4.6-4.4-8.4-9-9 4.6-.6 8.4-4.4 9-9Z"/>
+    </svg>
+  </button>
+
+  <!-- Gemini Mini Chatbot Modal -->
+  <dialog id="gem-dialog" aria-labelledby="gem-dialog-title">
+    <div class="list">
+      <div class="card-title">
+        <span id="gem-dialog-title">Gemini Topic Bot</span>
+        <div class="row">
+          <button id="btn-gem-key-toggle" class="small" type="button">API Key</button>
+          <button id="btn-close-gem" class="small" type="button">Close</button>
+        </div>
+      </div>
+
+      <form id="gem-key-form" class="row" hidden>
+        <div class="grow">
+          <input id="gem-key-input" type="password" autocomplete="off" placeholder="Paste Gemini API Key (AIza...)" />
+        </div>
+        <button class="small primary" type="submit">Save Key</button>
+      </form>
+
+      <div class="chips" role="group" aria-label="Output mode">
+        <button class="chip gem-mode" type="button" data-mode="topics" aria-pressed="true">Crazy Topics</button>
+        <button class="chip gem-mode" type="button" data-mode="titles" aria-pressed="false">Viral Titles</button>
+        <button class="chip gem-mode" type="button" data-mode="captions" aria-pressed="false">Captions &amp; Hooks</button>
+      </div>
+
+      <div id="gem-chat-box" class="chat-box">
+        <div class="chat-msg bot">
+          <div>Tell me any anime, arc, or character (e.g. <strong>Black Clover Season 2</strong>, <strong>JJK Culling Games</strong>, <strong>One Piece</strong>) and I'll generate crazy Short ideas you can 1-tap queue.</div>
+        </div>
+      </div>
+
+      <form id="gem-chat-form" class="row">
+        <div class="grow">
+          <input id="gem-chat-input" type="text" required placeholder="Type any anime or character..." />
+        </div>
+        <button id="gem-send-btn" class="primary" type="submit">Ask</button>
+      </form>
+    </div>
+  </dialog>
+
   <script>
     (() => {
       const STORAGE_KEY = "wos_topics_config_v1";
       const NOTIF_SEEN_KEY = "wos_last_seen_lock_v1";
+      const GEM_KEY_STORAGE = "wos_gemini_api_key_v1";
+      const GEM_POS_STORAGE = "wos_gemini_fab_pos_v1";
       const DEFAULT_CFG = {
         repo: "DhruvSuvarna-Dev/anime-shorts-autopilot",
         branch: "main",
@@ -1611,6 +1707,208 @@
       });
 
       setInterval(updateCountdown, 1000);
+
+      // Draggable Circular Gemini Bot + Mini Chatbot
+      (() => {
+        const fab = $("gem-fab");
+        let gemMode = "topics";
+
+        // Restore saved position
+        try {
+          const savedPos = JSON.parse(localStorage.getItem(GEM_POS_STORAGE) || "null");
+          if (savedPos && typeof savedPos.left === "number" && typeof savedPos.top === "number") {
+            const maxX = Math.max(8, window.innerWidth - 62);
+            const maxY = Math.max(8, window.innerHeight - 62);
+            fab.style.left = `${Math.min(maxX, Math.max(8, savedPos.left))}px`;
+            fab.style.top = `${Math.min(maxY, Math.max(8, savedPos.top))}px`;
+            fab.style.right = "auto";
+            fab.style.bottom = "auto";
+          }
+        } catch {}
+
+        let dragging = false;
+        let moved = false;
+        let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+        fab.addEventListener("pointerdown", (e) => {
+          dragging = true;
+          moved = false;
+          const rect = fab.getBoundingClientRect();
+          startX = e.clientX;
+          startY = e.clientY;
+          origLeft = rect.left;
+          origTop = rect.top;
+          fab.setPointerCapture(e.pointerId);
+        });
+
+        fab.addEventListener("pointermove", (e) => {
+          if (!dragging) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+          if (!moved) return;
+          const maxX = Math.max(8, window.innerWidth - 62);
+          const maxY = Math.max(8, window.innerHeight - 62);
+          const nextLeft = Math.min(maxX, Math.max(8, origLeft + dx));
+          const nextTop = Math.min(maxY, Math.max(8, origTop + dy));
+          fab.style.left = `${nextLeft}px`;
+          fab.style.top = `${nextTop}px`;
+          fab.style.right = "auto";
+          fab.style.bottom = "auto";
+        });
+
+        fab.addEventListener("pointerup", () => {
+          if (!dragging) return;
+          dragging = false;
+          if (moved) {
+            const rect = fab.getBoundingClientRect();
+            localStorage.setItem(GEM_POS_STORAGE, JSON.stringify({ left: rect.left, top: rect.top }));
+          } else {
+            const key = localStorage.getItem(GEM_KEY_STORAGE) || "";
+            $("gem-key-form").hidden = Boolean(key);
+            $("gem-key-input").value = key;
+            $("gem-dialog").showModal();
+          }
+        });
+
+        $("btn-close-gem").addEventListener("click", () => $("gem-dialog").close());
+        $("gem-dialog").addEventListener("click", (e) => {
+          if (e.target === $("gem-dialog")) $("gem-dialog").close();
+        });
+        $("btn-gem-key-toggle").addEventListener("click", () => {
+          $("gem-key-form").hidden = !$("gem-key-form").hidden;
+        });
+        $("gem-key-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const k = $("gem-key-input").value.trim();
+          localStorage.setItem(GEM_KEY_STORAGE, k);
+          $("gem-key-form").hidden = true;
+          showToast(k ? "Gemini API key saved on this device" : "Gemini API key cleared");
+        });
+
+        document.querySelectorAll(".gem-mode").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            gemMode = btn.dataset.mode || "topics";
+            document.querySelectorAll(".gem-mode").forEach((b) =>
+              b.setAttribute("aria-pressed", String(b === btn))
+            );
+          });
+        });
+
+        function appendChatMsg(role, text) {
+          const box = $("gem-chat-box");
+          const msg = document.createElement("div");
+          msg.className = `chat-msg ${role}`;
+          const p = document.createElement("div");
+          p.textContent = text;
+          msg.appendChild(p);
+          box.appendChild(msg);
+          box.scrollTop = box.scrollHeight;
+          return msg;
+        }
+
+        $("gem-chat-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const apiKey = (localStorage.getItem(GEM_KEY_STORAGE) || "").trim();
+          if (!apiKey) {
+            $("gem-key-form").hidden = false;
+            showToast("Paste your Gemini API key first.");
+            return;
+          }
+          const input = $("gem-chat-input");
+          const query = input.value.trim();
+          if (!query) return;
+          input.value = "";
+
+          appendChatMsg("user", `${query} (${gemMode})`);
+          const loadingEl = appendChatMsg("bot", "Thinking of viral ideas...");
+          $("gem-send-btn").disabled = true;
+
+          const modePrompt = gemMode === "titles"
+            ? "viral high-CTR YouTube Shorts titles (<= 55 chars each)"
+            : gemMode === "captions"
+            ? "scroll-stopping opening hooks + debate captions"
+            : "crazy, debate-worthy YouTube Short topic ideas (<= 75 chars each)";
+
+          const prompt = `You are the viral YouTube Shorts strategist for WOS Entertainment.
+User request: "${query}".
+Generate 7 ${modePrompt} for this anime/arc/character.
+Make them hyper-specific (name characters, abilities, matchups, latest episode/manga twists — NO generic filler).
+Return ONLY valid JSON matching: {"franchise": "<detected anime name>", "ideas": ["idea 1", "idea 2", ...]}`;
+
+          try {
+            const res = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  contents: [{ parts: [{ text: prompt }] }],
+                  generationConfig: {
+                    responseMimeType: "application/json",
+                    temperature: 0.9
+                  }
+                })
+              }
+            );
+            if (!res.ok) {
+              const errTxt = await res.text().catch(() => "");
+              throw new Error(`Gemini ${res.status}: ${errTxt.slice(0, 120)}`);
+            }
+            const data = await res.json();
+            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+            const parsed = JSON.parse(rawText);
+            const ideas = Array.isArray(parsed.ideas) ? parsed.ideas : [];
+            const fr = String(parsed.franchise || "").trim();
+
+            loadingEl.textContent = "";
+            if (ideas.length === 0) {
+              loadingEl.textContent = "No ideas returned — try a more specific anime or character.";
+              return;
+            }
+            const hdr = document.createElement("div");
+            hdr.className = "muted";
+            hdr.textContent = `${fr || query} — tap + Queue to add any idea:`;
+            loadingEl.appendChild(hdr);
+
+            const coreSet = new Set(["Jujutsu Kaisen", "Solo Leveling", "One Piece", "Black Clover"]);
+            ideas.forEach((ideaText) => {
+              const row = document.createElement("div");
+              row.className = "item";
+              const top = document.createElement("div");
+              top.className = "item-top";
+
+              const t = document.createElement("div");
+              t.className = "item-title";
+              t.textContent = String(ideaText);
+              top.appendChild(t);
+
+              const qBtn = document.createElement("button");
+              qBtn.type = "button";
+              qBtn.className = "small primary";
+              qBtn.textContent = "+ Queue";
+              qBtn.addEventListener("click", async () => {
+                try {
+                  await addTopicToQueue(String(ideaText), coreSet.has(fr) ? fr : "");
+                  qBtn.textContent = "Queued";
+                  qBtn.className = "small";
+                  qBtn.disabled = true;
+                } catch (err) {
+                  showToast(err.message);
+                }
+              });
+              top.appendChild(qBtn);
+              row.appendChild(top);
+              loadingEl.appendChild(row);
+            });
+            $("gem-chat-box").scrollTop = $("gem-chat-box").scrollHeight;
+          } catch (err) {
+            loadingEl.textContent = err.message || "Gemini request failed";
+          } finally {
+            $("gem-send-btn").disabled = false;
+          }
+        });
+      })();
 
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
