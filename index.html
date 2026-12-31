@@ -35,14 +35,14 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
-      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+      padding-bottom: calc(28px + env(safe-area-inset-bottom));
     }
 
     header {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(11, 13, 20, 0.9);
+      background: rgba(11, 13, 20, 0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
@@ -118,17 +118,27 @@
       border: 1px solid var(--border);
     }
 
+    .subtabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
     .tab-btn {
       border: 0;
       background: transparent;
       color: var(--muted);
       font-weight: 600;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       padding: 9px 8px;
       border-radius: 10px;
       cursor: pointer;
     }
-    .tab-btn[aria-selected="true"] {
+    .tab-btn[aria-selected="true"], .tab-btn[aria-pressed="true"] {
       background: var(--surface-2);
       color: var(--text);
       box-shadow: inset 0 0 0 1px var(--border);
@@ -145,6 +155,16 @@
       gap: 12px;
     }
 
+    .banner {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.16), rgba(236, 72, 153, 0.12));
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: grid;
+      gap: 4px;
+    }
+    .banner-title { font-weight: 750; font-size: 0.9rem; color: #e9d5ff; }
+
     .card-title {
       margin: 0;
       font-size: 0.98rem;
@@ -160,7 +180,7 @@
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .grow { flex: 1; min-width: 160px; }
 
-    input, select, textarea {
+    input, select {
       width: 100%;
       background: var(--bg);
       color: var(--text);
@@ -235,6 +255,21 @@
       gap: 8px;
     }
 
+    .item-clickable {
+      width: 100%;
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 6px;
+      transition: border-color 0.15s ease;
+    }
+    .item-clickable:hover, .item-clickable:focus-visible {
+      border-color: var(--accent);
+    }
+
     .item-top {
       display: flex;
       justify-content: space-between;
@@ -260,6 +295,41 @@
     }
     .tag.src { color: var(--muted); }
     .tag.next { background: rgba(34, 197, 94, 0.16); color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
+    .tag.lock { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
+
+    .countdown-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .countdown-time {
+      font-variant-numeric: tabular-nums;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #e9d5ff;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .stat-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-num { font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .stat-lbl { font-size: 0.74rem; color: var(--muted); }
 
     .toast {
       position: fixed;
@@ -286,13 +356,20 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 18px;
-      width: min(460px, calc(100vw - 24px));
-      max-height: 90dvh;
+      width: min(500px, calc(100vw - 24px));
+      max-height: 88dvh;
       overflow: auto;
     }
-    dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.72); }
     .field { display: grid; gap: 6px; }
     label { font-size: 0.82rem; font-weight: 650; color: var(--muted); }
+    a.btn-link {
+      display: inline-block;
+      text-decoration: none;
+      color: #c4b5fd;
+      font-size: 0.84rem;
+      font-weight: 650;
+    }
   </style>
 </head>
 <body>
@@ -327,6 +404,11 @@
 
     <!-- TAB 1: TODAY'S QUEUE -->
     <section id="panel-queue" class="panel" role="tabpanel" aria-labelledby="tab-queue">
+      <div id="lock-banner" class="banner" hidden>
+        <div class="banner-title" id="lock-banner-title">Topic Locked for Today's 6:20 PM IST Upload</div>
+        <div class="muted" id="lock-banner-sub"></div>
+      </div>
+
       <div class="card">
         <h2 class="card-title">Add Custom Topic for Today</h2>
         <form id="custom-topic-form" class="list">
@@ -355,7 +437,7 @@
           <button id="btn-clear-queue" class="small danger" type="button">Clear All</button>
         </div>
         <p class="muted">
-          Before making a Short, WOS Entertainment picks <strong>#1</strong> from this list and removes it after upload. Syncs across all your devices.
+          3 hours before upload (~3:15 PM IST), WOS auto-locks <strong>#1</strong> if empty. Remove or reorder anytime before 6:20 PM IST to override.
         </p>
         <div id="queue-list" class="list"></div>
       </div>
@@ -365,11 +447,17 @@
     <section id="panel-topics" class="panel" role="tabpanel" aria-labelledby="tab-topics" hidden>
       <div class="card">
         <div class="card-title">
-          <span>Scouted Topics Feed</span>
+          <span>Topics &amp; Live News</span>
           <button id="btn-refresh-feed" class="small primary" type="button">Refresh Topics</button>
         </div>
+
+        <div class="subtabs" role="group" aria-label="Topics View Mode">
+          <button id="view-news" class="tab-btn" type="button" aria-pressed="true">General News</button>
+          <button id="view-anime" class="tab-btn" type="button" aria-pressed="false">By Anime</button>
+        </div>
+
         <p id="feed-meta" class="muted">Loading scouted topics...</p>
-        <input id="topic-search" type="search" placeholder="Search topics, characters, franchises..." />
+        <input id="topic-search" type="search" placeholder="Search news, topics, characters, franchises..." />
         <div id="franchise-chips" class="chips" role="group" aria-label="Filter by franchise"></div>
         <div id="topics-list" class="list"></div>
       </div>
@@ -386,23 +474,92 @@
           </div>
           <button id="btn-toggle-pause" type="button">Toggle Pause</button>
         </div>
-        <hr style="border: 0; border-top: 1px solid var(--border); width: 100%; margin: 2px 0;" />
-        <div class="row" style="justify-content: space-between;">
+
+        <div class="countdown-box">
           <div>
+            <div class="item-title" id="schedule-label">Today's Upload: 6:20 PM IST</div>
+            <div class="muted" id="lock-time-label">3h-Prior Topic Lock: 3:15 PM IST</div>
+          </div>
+          <div class="countdown-time" id="countdown-timer">--:--:--</div>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid var(--border); width: 100%; margin: 2px 0;" />
+
+        <div class="row" style="justify-content: space-between;">
+          <div class="grow">
             <div class="item-title">Run Short Pipeline Now</div>
-            <p class="muted">Triggers GitHub Actions to generate &amp; upload from #1 in your queue.</p>
+            <p class="muted" id="run-now-sub">Immediately creates &amp; uploads #1 from Today's Queue.</p>
           </div>
           <button id="btn-run-now" class="primary" type="button">Run Now</button>
         </div>
       </div>
 
       <div class="card">
-        <h2 class="card-title">Recent Uploads</h2>
+        <div class="card-title">
+          <span>Recent Uploads (Tap for Live Views)</span>
+          <button id="btn-refresh-views" class="small" type="button">Refresh Views</button>
+        </div>
         <div id="recent-list" class="list"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">3h-Prior Phone Notifications</h2>
+        <p class="muted">
+          To get a push alert on both phones at <strong>3:15 PM IST</strong> when a topic locks: install the free <strong>ntfy</strong> app on Android/iOS, subscribe to your secret topic name, and add that topic name as <code>NTFY_TOPIC</code> in GitHub Repo Secrets.
+        </p>
+        <div class="row">
+          <button id="btn-enable-browser-notif" class="small" type="button">Enable In-Browser Alerts</button>
+        </div>
       </div>
     </section>
   </main>
 
+  <!-- News -> Topic Titles Modal -->
+  <dialog id="news-dialog" aria-labelledby="news-dialog-title">
+    <div class="list">
+      <div class="card-title">
+        <span id="news-dialog-title">Topic Ideas for News</span>
+        <button id="btn-close-news" class="small" type="button">Close</button>
+      </div>
+      <div id="news-dialog-headline" class="item-title"></div>
+      <p id="news-dialog-summary" class="muted"></p>
+      <div class="item-title" style="font-size: 0.85rem; color: #c4b5fd;">Tap a topic title to add to Today's Queue:</div>
+      <div id="news-dialog-titles" class="list"></div>
+    </div>
+  </dialog>
+
+  <!-- Video Live Stats Modal -->
+  <dialog id="video-dialog" aria-labelledby="video-dialog-title">
+    <div class="list">
+      <div class="card-title">
+        <span id="video-dialog-title">Upload Live Stats</span>
+        <button id="btn-close-video" class="small" type="button">Close</button>
+      </div>
+      <div id="video-modal-name" class="item-title"></div>
+      <div id="video-modal-meta" class="muted"></div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-num" id="stat-views">-</div>
+          <div class="stat-lbl">Views</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-likes">-</div>
+          <div class="stat-lbl">Likes</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-comments">-</div>
+          <div class="stat-lbl">Comments</div>
+        </div>
+      </div>
+      <div id="video-modal-updated" class="muted"></div>
+      <div class="row" style="justify-content: space-between;">
+        <a id="video-yt-link" class="btn-link" href="#" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>
+        <button id="btn-modal-refresh-views" class="small primary" type="button">Refresh Live Views</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Settings Modal -->
   <dialog id="settings-dialog" aria-labelledby="settings-title">
     <form id="settings-form" method="dialog" class="list">
       <div class="card-title">
@@ -435,6 +592,7 @@
   <script>
     (() => {
       const STORAGE_KEY = "wos_topics_config_v1";
+      const NOTIF_SEEN_KEY = "wos_last_seen_lock_v1";
       const DEFAULT_CFG = {
         repo: "DhruvSuvarna-Dev/anime-shorts-autopilot",
         branch: "main",
@@ -447,6 +605,7 @@
         "Solo Leveling",
         "One Piece",
         "Black Clover",
+        "General Anime",
         "Viewer Debate",
         "Other"
       ];
@@ -454,7 +613,8 @@
       let cfg = loadConfig();
       let stateData = null;
       let stateSha = null;
-      let feedData = { generated_at: null, topics: [] };
+      let feedData = { generated_at: null, topics: [], news_items: [], live_views: {} };
+      let topicsViewMode = "news"; // "news" | "anime"
       let activeFilter = "All";
       let searchText = "";
       let toastTimer = null;
@@ -481,13 +641,18 @@
         el.textContent = msg;
         el.hidden = false;
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => { el.hidden = true; }, 3000);
+        toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
       }
 
       function setConnStatus(mode, label) {
         const dot = $("conn-dot");
         dot.className = "dot " + (mode === "ok" ? "ok" : mode === "warn" ? "warn" : mode === "err" ? "err" : "");
         $("conn-label").textContent = label;
+      }
+
+      function getIstDateStr(date = new Date()) {
+        const istMs = date.getTime() + 5.5 * 3600 * 1000;
+        return new Date(istMs).toISOString().slice(0, 10);
       }
 
       function encodeBase64Utf8(str) {
@@ -570,14 +735,27 @@
             feedData = JSON.parse(decodeBase64Utf8(file.content));
             return;
           } catch {
-            // Fall through to relative fetch
+            // Fall through
           }
         }
         try {
           const res = await fetch(`./topics_feed.json?_t=${Date.now()}`);
           if (res.ok) feedData = await res.json();
         } catch {
-          feedData = { generated_at: null, topics: [] };
+          feedData = { generated_at: null, topics: [], news_items: [], live_views: {} };
+        }
+      }
+
+      function checkLockedBrowserNotification() {
+        const lock = stateData && stateData.last_locked_notification;
+        if (!lock || lock.date !== getIstDateStr()) return;
+        const lockKey = `${lock.date}:${lock.topic}`;
+        if (localStorage.getItem(NOTIF_SEEN_KEY) === lockKey) return;
+        localStorage.setItem(NOTIF_SEEN_KEY, lockKey);
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification("WOS Topic Locked for 6:20 PM IST", {
+            body: `${lock.franchise ? `[${lock.franchise}] ` : ""}${lock.topic}`
+          });
         }
       }
 
@@ -588,6 +766,7 @@
           if (cfg.token) {
             await fetchStateFromGitHub();
             setConnStatus("ok", "Synced");
+            checkLockedBrowserNotification();
           } else {
             setConnStatus("warn", "Read-Only");
           }
@@ -615,10 +794,11 @@
               id: makeId(),
               topic: cleanTopic,
               franchise: franchise || "",
-              added_at: new Date().toISOString()
+              added_at: new Date().toISOString(),
+              auto_selected: false
             });
           }
-        }, `chore(topics): queue topic via WOS mobile`);
+        }, "chore(topics): queue topic via WOS mobile");
         if (ok) showToast("Added to Today's Queue");
       }
 
@@ -657,6 +837,23 @@
         const queue = (stateData && Array.isArray(stateData.daily_topic_queue)) ? stateData.daily_topic_queue : [];
         $("queue-count").textContent = String(queue.length);
 
+        const istToday = getIstDateStr();
+        const lockBanner = $("lock-banner");
+        const first = queue[0];
+        const isLockedToday = Boolean(
+          first && typeof first === "object" && first.locked_for_date === istToday
+        );
+        if (isLockedToday) {
+          lockBanner.hidden = false;
+          $("lock-banner-title").textContent = first.auto_selected
+            ? "Auto-Selected & Locked for Today's 6:20 PM IST Upload"
+            : "Locked for Today's 6:20 PM IST Upload";
+          $("lock-banner-sub").textContent =
+            `${first.franchise ? `[${first.franchise}] ` : ""}${first.topic} — Remove or replace before 6:20 PM IST if you want a different topic.`;
+        } else {
+          lockBanner.hidden = true;
+        }
+
         if (!cfg.token) {
           const p = document.createElement("p");
           p.className = "muted";
@@ -668,7 +865,7 @@
         if (queue.length === 0) {
           const p = document.createElement("p");
           p.className = "muted";
-          p.textContent = "No topics queued for today yet. Pick from 'All Topics' or add a custom topic above.";
+          p.textContent = "No topics queued yet. Pick from 'All Topics' or add a custom topic above.";
           list.appendChild(p);
           return;
         }
@@ -676,6 +873,8 @@
         queue.forEach((entry, idx) => {
           const topic = typeof entry === "string" ? entry : (entry.topic || "");
           const franchise = typeof entry === "object" && entry ? (entry.franchise || "") : "";
+          const autoSel = Boolean(typeof entry === "object" && entry && entry.auto_selected);
+          const lockedToday = Boolean(typeof entry === "object" && entry && entry.locked_for_date === istToday);
 
           const card = document.createElement("div");
           card.className = "item";
@@ -716,6 +915,12 @@
             nextTag.textContent = "Up Next";
             tags.appendChild(nextTag);
           }
+          if (lockedToday && idx === 0) {
+            const lockTag = document.createElement("span");
+            lockTag.className = "tag lock";
+            lockTag.textContent = autoSel ? "Auto-Locked (3h)" : "Locked";
+            tags.appendChild(lockTag);
+          }
           if (franchise) {
             const frTag = document.createElement("span");
             frTag.className = "tag";
@@ -745,22 +950,134 @@
         });
       }
 
+      function openNewsModal(item) {
+        $("news-dialog-headline").textContent = item.headline;
+        $("news-dialog-summary").textContent = item.summary || `${item.source || "Anime News"} • ${item.franchise || "General Anime"}`;
+        const box = $("news-dialog-titles");
+        box.textContent = "";
+
+        const coreSet = new Set(["Jujutsu Kaisen", "Solo Leveling", "One Piece", "Black Clover"]);
+        const queuedSet = new Set(
+          ((stateData && stateData.daily_topic_queue) || []).map((x) =>
+            (typeof x === "string" ? x : x.topic || "").toLowerCase()
+          )
+        );
+
+        const titles = Array.isArray(item.topic_titles) && item.topic_titles.length
+          ? item.topic_titles
+          : [item.headline];
+
+        titles.forEach((titleText) => {
+          const row = document.createElement("div");
+          row.className = "item";
+          const top = document.createElement("div");
+          top.className = "item-top";
+
+          const t = document.createElement("div");
+          t.className = "item-title";
+          t.textContent = titleText;
+          top.appendChild(t);
+
+          const isQueued = queuedSet.has(String(titleText).toLowerCase());
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = isQueued ? "small" : "small primary";
+          btn.textContent = isQueued ? "Queued" : "+ Queue";
+          btn.disabled = isQueued;
+          btn.addEventListener("click", async () => {
+            try {
+              await addTopicToQueue(titleText, coreSet.has(item.franchise) ? item.franchise : "");
+              btn.textContent = "Queued";
+              btn.className = "small";
+              btn.disabled = true;
+            } catch (e) {
+              showToast(e.message);
+            }
+          });
+          top.appendChild(btn);
+          row.appendChild(top);
+          box.appendChild(row);
+        });
+
+        $("news-dialog").showModal();
+      }
+
       function renderTopics() {
         const list = $("topics-list");
         list.textContent = "";
+
         const allTopics = Array.isArray(feedData.topics) ? feedData.topics : [];
-        $("topics-count").textContent = String(allTopics.length);
+        const allNews = Array.isArray(feedData.news_items) ? feedData.news_items : [];
+        $("topics-count").textContent = String(allNews.length + allTopics.length);
 
         const meta = $("feed-meta");
         if (feedData.generated_at) {
           const dt = new Date(feedData.generated_at);
-          meta.textContent = `Updated ${dt.toLocaleString()} • ${allTopics.length} possible topics`;
+          meta.textContent = `Updated ${dt.toLocaleString()} • ${allNews.length} news stories • ${allTopics.length} anime topics`;
         } else {
-          meta.textContent = "No topics_feed.json yet — tap 'Refresh Topics' to scout live anime trends.";
+          meta.textContent = "No topics_feed.json yet — tap 'Refresh Topics' to scout live anime news & trends.";
         }
 
-        const coreSet = new Set(["Jujutsu Kaisen", "Solo Leveling", "One Piece", "Black Clover", "Viewer Debate"]);
+        const coreSet = new Set(["Jujutsu Kaisen", "Solo Leveling", "One Piece", "Black Clover", "Viewer Debate", "General Anime"]);
         const q = searchText.trim().toLowerCase();
+
+        if (topicsViewMode === "news") {
+          const filteredNews = allNews.filter((item) => {
+            const fr = item.franchise || "General Anime";
+            if (activeFilter === "Other") {
+              if (coreSet.has(fr)) return false;
+            } else if (activeFilter !== "All" && fr !== activeFilter) {
+              return false;
+            }
+            if (!q) return true;
+            return `${item.headline} ${item.summary || ""} ${fr} ${item.source || ""}`.toLowerCase().includes(q);
+          });
+
+          if (filteredNews.length === 0) {
+            const p = document.createElement("p");
+            p.className = "muted";
+            p.textContent = "No matching news stories found. Try switching filter to 'All' or tap 'Refresh Topics'.";
+            list.appendChild(p);
+            return;
+          }
+
+          filteredNews.forEach((item) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "item-clickable";
+            btn.addEventListener("click", () => openNewsModal(item));
+
+            const title = document.createElement("div");
+            title.className = "item-title";
+            title.textContent = item.headline;
+            btn.appendChild(title);
+
+            const tags = document.createElement("div");
+            tags.className = "tags";
+            const frTag = document.createElement("span");
+            frTag.className = "tag";
+            frTag.textContent = item.franchise || "General Anime";
+            tags.appendChild(frTag);
+
+            const cntTag = document.createElement("span");
+            cntTag.className = "tag next";
+            const nTitles = Array.isArray(item.topic_titles) ? item.topic_titles.length : 1;
+            cntTag.textContent = `${nTitles} topic ideas →`;
+            tags.appendChild(cntTag);
+
+            if (item.source) {
+              const sTag = document.createElement("span");
+              sTag.className = "tag src";
+              sTag.textContent = item.source;
+              tags.appendChild(sTag);
+            }
+            btn.appendChild(tags);
+            list.appendChild(btn);
+          });
+          return;
+        }
+
+        // Anime-wise view
         const queuedSet = new Set(
           ((stateData && stateData.daily_topic_queue) || []).map((x) =>
             (typeof x === "string" ? x : x.topic || "").toLowerCase()
@@ -781,7 +1098,7 @@
         if (filtered.length === 0) {
           const p = document.createElement("p");
           p.className = "muted";
-          p.textContent = "No matching topics found.";
+          p.textContent = "No matching anime topics found.";
           list.appendChild(p);
           return;
         }
@@ -805,7 +1122,8 @@
           addBtn.textContent = isQueued ? "Queued" : "+ Queue";
           addBtn.disabled = isQueued;
           addBtn.addEventListener("click", () => {
-            addTopicToQueue(item.topic, coreSet.has(item.franchise) ? item.franchise : "")
+            const queueCore = new Set(["Jujutsu Kaisen", "Solo Leveling", "One Piece", "Black Clover"]);
+            addTopicToQueue(item.topic, queueCore.has(item.franchise) ? item.franchise : "")
               .catch((e) => showToast(e.message));
           });
           top.appendChild(addBtn);
@@ -824,17 +1142,95 @@
         });
       }
 
+      function updateCountdown() {
+        const paused = Boolean(stateData && stateData.upload_paused);
+        if (paused) {
+          $("schedule-label").textContent = "Daily Upload: PAUSED (6:20 PM IST)";
+          $("countdown-timer").textContent = "PAUSED";
+          return;
+        }
+
+        // Next 18:20 IST (12:50 UTC)
+        const now = new Date();
+        const istOffsetMs = 5.5 * 3600 * 1000;
+        const istNow = new Date(now.getTime() + istOffsetMs);
+
+        const targetIst = new Date(Date.UTC(
+          istNow.getUTCFullYear(),
+          istNow.getUTCMonth(),
+          istNow.getUTCDate(),
+          18, 20, 0, 0
+        ));
+
+        let labelPrefix = "Today's Upload: 6:20 PM IST";
+        if (istNow.getTime() >= targetIst.getTime()) {
+          targetIst.setUTCDate(targetIst.getUTCDate() + 1);
+          labelPrefix = "Next Upload: Tomorrow 6:20 PM IST";
+        }
+        $("schedule-label").textContent = labelPrefix;
+
+        const diffSec = Math.max(0, Math.floor((targetIst.getTime() - istNow.getTime()) / 1000));
+        const hrs = String(Math.floor(diffSec / 3600)).padStart(2, "0");
+        const mins = String(Math.floor((diffSec % 3600) / 60)).padStart(2, "0");
+        const secs = String(diffSec % 60).padStart(2, "0");
+        $("countdown-timer").textContent = `${hrs}:${mins}:${secs}`;
+      }
+
+      function openVideoModal(u) {
+        const live = (feedData.live_views && u.video_id) ? feedData.live_views[u.video_id] : null;
+        const cachedMetrics = u.metrics || u.vel_3h_metrics || {};
+        const views = live ? live.views : (cachedMetrics.views ?? "-");
+        const likes = live ? live.likes : (cachedMetrics.likes ?? "-");
+        const comments = live ? live.comments : (cachedMetrics.comments ?? "-");
+
+        $("video-modal-name").textContent = u.title || u.topic_slug || u.video_id;
+        $("video-modal-meta").textContent =
+          `${u.franchise || "Anime"} • Uploaded ${u.uploaded_at ? new Date(u.uploaded_at).toLocaleString() : ""}`;
+        $("stat-views").textContent = typeof views === "number" ? views.toLocaleString() : String(views);
+        $("stat-likes").textContent = typeof likes === "number" ? likes.toLocaleString() : String(likes);
+        $("stat-comments").textContent = typeof comments === "number" ? comments.toLocaleString() : String(comments);
+
+        if (live && live.updated_at) {
+          $("video-modal-updated").textContent = `Live YouTube stats synced: ${new Date(live.updated_at).toLocaleString()}`;
+        } else if (cachedMetrics.checked_at || u.evaluated_at) {
+          const ts = cachedMetrics.checked_at || u.evaluated_at;
+          $("video-modal-updated").textContent = `Cached stats from: ${new Date(ts).toLocaleString()} (tap Refresh Live Views for latest)`;
+        } else {
+          $("video-modal-updated").textContent = "Tap 'Refresh Live Views' to fetch current YouTube view count.";
+        }
+
+        const link = $("video-yt-link");
+        if (u.video_id) {
+          link.href = `https://www.youtube.com/shorts/${encodeURIComponent(u.video_id)}`;
+          link.hidden = false;
+        } else {
+          link.hidden = true;
+        }
+        $("video-dialog").showModal();
+      }
+
       function renderControls() {
         const paused = Boolean(stateData && stateData.upload_paused);
         $("pause-status").textContent = stateData
-          ? (paused ? "Uploads are PAUSED" : "Uploads are ACTIVE (scheduled)")
+          ? (paused ? "Uploads are PAUSED" : "Uploads are ACTIVE (6:20 PM IST daily)")
           : "Connect GitHub token to view/edit.";
         $("btn-toggle-pause").textContent = paused ? "Resume Uploads" : "Pause Uploads";
+
+        const queue = (stateData && Array.isArray(stateData.daily_topic_queue)) ? stateData.daily_topic_queue : [];
+        if (queue.length > 0) {
+          const first = queue[0];
+          const t = typeof first === "string" ? first : (first.topic || "");
+          $("run-now-sub").textContent = `Will immediately create & upload #1: "${t}"`;
+        } else {
+          $("run-now-sub").textContent = "Today's Queue is empty — will auto-scout a trending topic and upload.";
+        }
+
+        updateCountdown();
 
         const recent = $("recent-list");
         recent.textContent = "";
         const uploads = (stateData && Array.isArray(stateData.uploaded_shorts))
-          ? stateData.uploaded_shorts.slice(-5).reverse()
+          ? stateData.uploaded_shorts.slice(-8).reverse()
           : [];
         if (uploads.length === 0) {
           const p = document.createElement("p");
@@ -844,15 +1240,31 @@
           return;
         }
         uploads.forEach((u) => {
-          const row = document.createElement("div");
-          row.className = "item";
+          const live = (feedData.live_views && u.video_id) ? feedData.live_views[u.video_id] : null;
+          const cached = u.metrics || u.vel_3h_metrics || {};
+          const viewCount = live ? live.views : cached.views;
+
+          const row = document.createElement("button");
+          row.type = "button";
+          row.className = "item-clickable";
+          row.addEventListener("click", () => openVideoModal(u));
+
+          const top = document.createElement("div");
+          top.className = "item-top";
           const title = document.createElement("div");
           title.className = "item-title";
           title.textContent = u.title || u.topic_slug || u.video_id || "Short";
+          top.appendChild(title);
+
+          const badge = document.createElement("span");
+          badge.className = "tag next";
+          badge.textContent = typeof viewCount === "number" ? `${viewCount.toLocaleString()} views` : "View stats →";
+          top.appendChild(badge);
+          row.appendChild(top);
+
           const sub = document.createElement("div");
           sub.className = "muted";
           sub.textContent = `${u.franchise || "Anime"} • ${u.uploaded_at ? new Date(u.uploaded_at).toLocaleDateString() : ""}`;
-          row.appendChild(title);
           row.appendChild(sub);
           recent.appendChild(row);
         });
@@ -888,10 +1300,35 @@
         });
       });
 
+      // Subtabs (General News vs By Anime)
+      $("view-news").addEventListener("click", () => {
+        topicsViewMode = "news";
+        $("view-news").setAttribute("aria-pressed", "true");
+        $("view-anime").setAttribute("aria-pressed", "false");
+        renderTopics();
+      });
+      $("view-anime").addEventListener("click", () => {
+        topicsViewMode = "anime";
+        $("view-news").setAttribute("aria-pressed", "false");
+        $("view-anime").setAttribute("aria-pressed", "true");
+        renderTopics();
+      });
+
+      // Modals
       $("btn-settings").addEventListener("click", openSettings);
       $("btn-close-settings").addEventListener("click", () => $("settings-dialog").close());
       $("settings-dialog").addEventListener("click", (e) => {
         if (e.target === $("settings-dialog")) $("settings-dialog").close();
+      });
+
+      $("btn-close-news").addEventListener("click", () => $("news-dialog").close());
+      $("news-dialog").addEventListener("click", (e) => {
+        if (e.target === $("news-dialog")) $("news-dialog").close();
+      });
+
+      $("btn-close-video").addEventListener("click", () => $("video-dialog").close());
+      $("video-dialog").addEventListener("click", (e) => {
+        if (e.target === $("video-dialog")) $("video-dialog").close();
       });
 
       $("settings-form").addEventListener("submit", async (e) => {
@@ -930,13 +1367,20 @@
         renderTopics();
       });
 
-      $("btn-refresh-feed").addEventListener("click", async () => {
+      async function triggerRefreshFeed() {
         try {
           await triggerWorkflow("scout_topics.yml");
-          showToast("Topic scout started! Tap Sync in ~30s.");
+          showToast("Refreshing topics & live views! Tap Sync in ~30s.");
         } catch (err) {
           showToast(err.message);
         }
+      }
+
+      $("btn-refresh-feed").addEventListener("click", triggerRefreshFeed);
+      $("btn-refresh-views").addEventListener("click", triggerRefreshFeed);
+      $("btn-modal-refresh-views").addEventListener("click", () => {
+        $("video-dialog").close();
+        triggerRefreshFeed();
       });
 
       $("btn-toggle-pause").addEventListener("click", async () => {
@@ -947,14 +1391,29 @@
       });
 
       $("btn-run-now").addEventListener("click", async () => {
-        if (!confirm("Trigger Short creation & upload right now?")) return;
+        const queue = (stateData && Array.isArray(stateData.daily_topic_queue)) ? stateData.daily_topic_queue : [];
+        const nextLabel = queue.length > 0
+          ? (typeof queue[0] === "string" ? queue[0] : queue[0].topic)
+          : "Autonomous trend scout";
+        if (!confirm(`Trigger Short creation & upload now?\nTopic: ${nextLabel}`)) return;
         try {
           await triggerWorkflow("anime_shorts_autopilot.yml", { mode: "full", force: "true" });
-          showToast("Pipeline triggered on GitHub Actions!");
+          showToast("Pipeline triggered! Creating & uploading Short now.");
         } catch (err) {
           showToast(err.message);
         }
       });
+
+      $("btn-enable-browser-notif").addEventListener("click", async () => {
+        if (!("Notification" in window)) {
+          showToast("Browser notifications not supported on this device.");
+          return;
+        }
+        const perm = await Notification.requestPermission();
+        showToast(perm === "granted" ? "In-browser alerts enabled!" : "Notification permission denied.");
+      });
+
+      setInterval(updateCountdown, 1000);
 
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
