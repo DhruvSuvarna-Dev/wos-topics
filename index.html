@@ -388,6 +388,21 @@
     }
     button:active { transform: scale(0.97); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.btn-loading {
+      opacity: 1 !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .spin-icon {
+      width: 15px;
+      height: 15px;
+      animation: spin360 0.75s linear infinite;
+    }
+    @keyframes spin360 {
+      to { transform: rotate(360deg); }
+    }
     button.primary {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       border-color: transparent;
@@ -2134,17 +2149,37 @@
         renderTopics();
       });
 
+      function setBtnLoading(btn, loading) {
+        if (!btn) return;
+        if (loading) {
+          btn.dataset.origLabel = btn.textContent;
+          btn.disabled = true;
+          btn.classList.add("btn-loading");
+          btn.textContent = "";
+          const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          svg.setAttribute("viewBox", "0 0 24 24");
+          svg.setAttribute("fill", "none");
+          svg.setAttribute("stroke", "currentColor");
+          svg.setAttribute("stroke-width", "2.6");
+          svg.setAttribute("class", "spin-icon");
+          const arc = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          arc.setAttribute("d", "M21 12a9 9 0 1 1-6.219-8.56");
+          svg.appendChild(arc);
+          btn.appendChild(svg);
+        } else {
+          btn.disabled = false;
+          btn.classList.remove("btn-loading");
+          btn.textContent = btn.dataset.origLabel || "Refresh";
+        }
+      }
+
       async function triggerRefreshAndPoll(mode = "full", triggerBtn = null) {
         const prevGenerated = feedData.generated_at;
-        const origText = triggerBtn ? triggerBtn.textContent : "";
-        if (triggerBtn) {
-          triggerBtn.disabled = true;
-          triggerBtn.textContent = "Refreshing...";
-        }
+        setBtnLoading(triggerBtn, true);
         try {
           await triggerWorkflow("scout_topics.yml", { mode });
           showToast(mode === "views_only"
-            ? "Fetching live YouTube views (~15–25s)..."
+            ? "Syncing live YouTube views..."
             : "Refreshing topics & live views...");
           let checks = 0;
           const timer = setInterval(async () => {
@@ -2152,26 +2187,17 @@
             await fetchTopicsFeed();
             if (feedData.generated_at && feedData.generated_at !== prevGenerated) {
               clearInterval(timer);
-              if (triggerBtn) {
-                triggerBtn.disabled = false;
-                triggerBtn.textContent = origText;
-              }
+              setBtnLoading(triggerBtn, false);
               renderAll();
               showToast(mode === "views_only" ? "Live YouTube views updated!" : "Topics & live views updated!");
-            } else if (checks >= 18) {
+            } else if (checks >= 25) {
               clearInterval(timer);
-              if (triggerBtn) {
-                triggerBtn.disabled = false;
-                triggerBtn.textContent = origText;
-              }
+              setBtnLoading(triggerBtn, false);
               showToast("Still processing on GitHub — tap Sync in a few seconds.");
             }
-          }, 4000);
+          }, 2500);
         } catch (err) {
-          if (triggerBtn) {
-            triggerBtn.disabled = false;
-            triggerBtn.textContent = origText;
-          }
+          setBtnLoading(triggerBtn, false);
           showToast(err.message);
         }
       }
