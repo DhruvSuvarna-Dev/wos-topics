@@ -859,7 +859,7 @@
             <div class="sec-eyebrow" id="topics-eyebrow">Discover</div>
             <h2 class="sec-title">Explore Topics &amp; News</h2>
           </div>
-          <button id="btn-refresh-feed" class="small primary" type="button">Refresh</button>
+          <span class="tag src" title="Topics auto-refresh daily at 6:00 AM IST">Daily Auto</span>
         </div>
 
         <div class="subtabs" role="group" aria-label="Topics View Mode">
@@ -2235,7 +2235,7 @@
         }
       }
 
-      $("btn-refresh-feed").addEventListener("click", () => triggerRefreshAndPoll("full", $("btn-refresh-feed")));
+      // Topic Refresh disabled in UI (runs automatically once daily at 6:00 AM IST to save Gemini tokens)
       $("btn-refresh-views").addEventListener("click", () => triggerRefreshAndPoll("views_only", $("btn-refresh-views")));
       $("btn-modal-refresh-views").addEventListener("click", () => {
         $("video-dialog").close();
@@ -2388,15 +2388,10 @@
             : "crazy, debate-worthy YouTube Short topic ideas (<= 75 chars each)";
 
           const audienceNote = activeChannel === "hi"
-            ? "Target audience: WOS Entertainment Hindi (India-only anime audience — Hinglish/India-relatable hooks, Videos & Shorts)."
-            : "Target audience: WOS Entertainment (Global anime audience — English viral YouTube Shorts).";
+            ? "WOS Entertainment Hindi (India audience)."
+            : "WOS Entertainment (Global Shorts).";
 
-          const prompt = `You are the viral YouTube strategist for ${activeChannel === "hi" ? "WOS Entertainment Hindi" : "WOS Entertainment"}.
-${audienceNote}
-User request: "${query}".
-Generate 7 ${modePrompt} for this anime/arc/character.
-Make them hyper-specific (name characters, abilities, matchups, latest episode/manga twists — NO generic filler).
-Return ONLY valid JSON matching: {"franchise": "<detected anime name>", "ideas": ["idea 1", "idea 2", ...]}`;
+          const prompt = `${audienceNote} Give 5 hyper-specific ${modePrompt} for "${query}" (name characters/abilities/twists; no generic filler). JSON only: {"franchise":"<anime>","ideas":["..."]}`;
 
           try {
             const res = await fetch(
@@ -2408,7 +2403,8 @@ Return ONLY valid JSON matching: {"franchise": "<detected anime name>", "ideas":
                   contents: [{ parts: [{ text: prompt }] }],
                   generationConfig: {
                     responseMimeType: "application/json",
-                    temperature: 0.9
+                    temperature: 0.9,
+                    maxOutputTokens: 350
                   }
                 })
               }
